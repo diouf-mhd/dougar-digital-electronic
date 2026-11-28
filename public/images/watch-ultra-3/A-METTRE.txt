@@ -1,0 +1,7 @@
+Apple Watch Ultra 3
+Collez ici une photo par couleur (.png ou .jpg), nommées exactement :
+
+  titane-naturel.png   (Titane naturel)
+  titane-noir.png   (Titane noir)
+
+(Ce fichier peut être supprimé.)

@@ -1,0 +1,11 @@
+iPhone XR
+Collez ici une photo par couleur (.png ou .jpg), nommées exactement :
+
+  noir.png   (Noir)
+  blanc.png   (Blanc)
+  bleu.png   (Bleu)
+  jaune.png   (Jaune)
+  corail.png   (Corail)
+  rouge.png   (Rouge)
+
+(Ce fichier peut être supprimé.)

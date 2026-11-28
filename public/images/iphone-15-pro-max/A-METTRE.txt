@@ -1,0 +1,9 @@
+iPhone 15 Pro Max
+Collez ici une photo par couleur (.png ou .jpg), nommées exactement :
+
+  titane-noir.png   (Titane noir)
+  titane-blanc.png   (Titane blanc)
+  titane-bleu.png   (Titane bleu)
+  titane-naturel.png   (Titane naturel)
+
+(Ce fichier peut être supprimé.)

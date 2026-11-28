@@ -1,0 +1,10 @@
+iPhone 13 Pro Max
+Collez ici une photo par couleur (.png ou .jpg), nommées exactement :
+
+  graphite.png   (Graphite)
+  or.png   (Or)
+  argent.png   (Argent)
+  bleu-sierra.png   (Bleu Sierra)
+  vert-alpin.png   (Vert Alpin)
+
+(Ce fichier peut être supprimé.)

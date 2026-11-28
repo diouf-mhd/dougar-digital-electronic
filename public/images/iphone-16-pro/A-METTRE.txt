@@ -1,0 +1,9 @@
+iPhone 16 Pro
+Collez ici une photo par couleur (.png ou .jpg), nommées exactement :
+
+  titane-noir.png   (Titane noir)
+  titane-blanc.png   (Titane blanc)
+  titane-naturel.png   (Titane naturel)
+  titane-desert.png   (Titane désert)
+
+(Ce fichier peut être supprimé.)

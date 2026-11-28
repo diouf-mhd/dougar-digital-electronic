@@ -1,0 +1,9 @@
+iPhone 12 Pro
+Collez ici une photo par couleur (.png ou .jpg), nommées exactement :
+
+  graphite.png   (Graphite)
+  argent.png   (Argent)
+  or.png   (Or)
+  bleu-pacifique.png   (Bleu Pacifique)
+
+(Ce fichier peut être supprimé.)

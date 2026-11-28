@@ -1,0 +1,53 @@
+import { SITE } from "@/config/site";
+import type { CartLine } from "./types";
+
+export const formatPrice = (n: number) =>
+  new Intl.NumberFormat("fr-FR").format(n).replace(/[  ]/g, " ") + " " + SITE.currency;
+
+/** Éclaircit (amt>0) ou assombrit (amt<0) une couleur hex */
+export function shade(hex: string, amt: number): string {
+  const h = hex.replace("#", "");
+  const n = parseInt(h.length === 3 ? h.split("").map((x) => x + x).join("") : h, 16);
+  const f = (v: number) => Math.max(0, Math.min(255, Math.round(amt >= 0 ? v + (255 - v) * amt : v * (1 + amt))));
+  const r = f((n >> 16) & 255), g = f((n >> 8) & 255), b = f(n & 255);
+  return `#${[r, g, b].map((x) => x.toString(16).padStart(2, "0")).join("")}`;
+}
+
+export function isLight(hex: string): boolean {
+  const h = hex.replace("#", "");
+  const n = parseInt(h.length === 3 ? h.split("").map((x) => x + x).join("") : h, 16);
+  const l = 0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255);
+  return l > 170;
+}
+
+type WaSite = { name: string; whatsappNumber: string };
+const waLink = (number: string, text: string) => `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
+
+export function singleOrderLink(
+  p: { name: string; color: string; variantLabel: string; variant: string; price: number },
+  site: WaSite
+) {
+  const msg =
+    `Bonjour 👋, je souhaite commander ce produit :\n\n` +
+    `*Produit :* ${p.name}\n` +
+    `*Couleur :* ${p.color}\n` +
+    `*${p.variantLabel} :* ${p.variant}\n` +
+    `*Prix :* ${formatPrice(p.price)}\n\n` +
+    `Est-il disponible ? Merci.`;
+  return waLink(site.whatsappNumber, msg);
+}
+
+export function cartOrderLink(lines: CartLine[], site: WaSite) {
+  const total = lines.reduce((s, l) => s + l.price * l.qty, 0);
+  const body = lines
+    .map((l) => `• ${l.qty} x *${l.name}* — ${l.color} — ${l.variant} — ${formatPrice(l.price * l.qty)}`)
+    .join("\n");
+  const msg =
+    `Bonjour 👋, je souhaite passer cette commande sur ${site.name} :\n\n${body}\n\n` +
+    `*Total :* ${formatPrice(total)}\n\n` +
+    `Merci de me confirmer la disponibilité et la livraison.`;
+  return waLink(site.whatsappNumber, msg);
+}
+
+export const generalLink = (site: WaSite) =>
+  waLink(site.whatsappNumber, `Bonjour 👋, j'ai une question sur vos produits ${site.name}.`);

@@ -1,0 +1,9 @@
+Apple Watch Series 9
+Collez ici une photo par couleur (.png ou .jpg), nommées exactement :
+
+  minuit.png   (Minuit)
+  lumiere-stellaire.png   (Lumière stellaire)
+  rose.png   (Rose)
+  rouge.png   (Rouge)
+
+(Ce fichier peut être supprimé.)

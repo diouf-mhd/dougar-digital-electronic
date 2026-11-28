@@ -1,0 +1,9 @@
+iPad mini (A17 Pro)
+Collez ici une photo par couleur (.png ou .jpg), nommées exactement :
+
+  gris-sideral.png   (Gris sidéral)
+  bleu.png   (Bleu)
+  mauve.png   (Mauve)
+  lumiere-stellaire.png   (Lumière stellaire)
+
+(Ce fichier peut être supprimé.)

@@ -1,0 +1,11 @@
+iPhone 12 mini
+Collez ici une photo par couleur (.png ou .jpg), nommées exactement :
+
+  noir.png   (Noir)
+  blanc.png   (Blanc)
+  rouge.png   (Rouge)
+  vert.png   (Vert)
+  bleu.png   (Bleu)
+  mauve.png   (Mauve)
+
+(Ce fichier peut être supprimé.)

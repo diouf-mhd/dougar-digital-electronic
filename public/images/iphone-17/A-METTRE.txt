@@ -1,0 +1,10 @@
+iPhone 17
+Collez ici une photo par couleur (.png ou .jpg), nommées exactement :
+
+  noir.png   (Noir)
+  blanc.png   (Blanc)
+  bleu-brume.png   (Bleu brume)
+  sauge.png   (Sauge)
+  lavande.png   (Lavande)
+
+(Ce fichier peut être supprimé.)

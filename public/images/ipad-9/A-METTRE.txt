@@ -1,0 +1,7 @@
+iPad 9e génération
+Collez ici une photo par couleur (.png ou .jpg), nommées exactement :
+
+  gris-sideral.png   (Gris sidéral)
+  argent.png   (Argent)
+
+(Ce fichier peut être supprimé.)

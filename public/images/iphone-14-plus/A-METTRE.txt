@@ -1,0 +1,11 @@
+iPhone 14 Plus
+Collez ici une photo par couleur (.png ou .jpg), nommées exactement :
+
+  minuit.png   (Minuit)
+  lumiere-stellaire.png   (Lumière stellaire)
+  mauve.png   (Mauve)
+  bleu.png   (Bleu)
+  rouge.png   (Rouge)
+  jaune.png   (Jaune)
+
+(Ce fichier peut être supprimé.)

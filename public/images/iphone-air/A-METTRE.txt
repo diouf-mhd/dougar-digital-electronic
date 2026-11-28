@@ -1,0 +1,9 @@
+iPhone Air
+Collez ici une photo par couleur (.png ou .jpg), nommées exactement :
+
+  noir-sideral.png   (Noir sidéral)
+  blanc-nuage.png   (Blanc nuage)
+  or-clair.png   (Or clair)
+  bleu-ciel.png   (Bleu ciel)
+
+(Ce fichier peut être supprimé.)

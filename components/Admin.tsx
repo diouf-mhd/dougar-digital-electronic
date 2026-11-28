@@ -1,0 +1,280 @@
+"use client";
+import { useEffect, useMemo, useState } from "react";
+import { CATEGORIES, PRODUCTS } from "@/data/products";
+import { API } from "@/lib/api";
+import { BASE_SITE } from "@/lib/merge";
+import type { Overrides, ProductOverride, SiteOverride } from "@/lib/types";
+import { formatPrice } from "@/lib/utils";
+import { useSite } from "./SiteContext";
+
+type Auth = "checking" | "out" | "in";
+type Draft = { site: SiteOverride; products: Record<string, ProductOverride> };
+
+const post = (file: string, body?: unknown) =>
+  fetch(`${API}/${file}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Admin": "1" },
+    body: JSON.stringify(body ?? {}),
+    credentials: "same-origin",
+  });
+
+const toDraft = (o: Overrides): Draft => ({
+  site: { ...(o.site ?? {}) },
+  products: JSON.parse(JSON.stringify(o.products ?? {})),
+});
+
+export default function Admin() {
+  const { overrides, ready, reload } = useSite();
+  const [auth, setAuth] = useState<Auth>("checking");
+  const [pwd, setPwd] = useState("");
+  const [loginErr, setLoginErr] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [draft, setDraft] = useState<Draft>({ site: {}, products: {} });
+  const [dirty, setDirty] = useState(false);
+  const [msg, setMsg] = useState<{ t: "ok" | "err"; s: string } | null>(null);
+  const [tab, setTab] = useState<"products" | "site">("products");
+  const [cat, setCat] = useState("all");
+  const [q, setQ] = useState("");
+  const [pct, setPct] = useState("5");
+
+  // session
+  useEffect(() => {
+    fetch(`${API}/me.php`, { cache: "no-store", credentials: "same-origin" })
+      .then((r) => r.json())
+      .then((j) => setAuth(j.admin ? "in" : "out"))
+      .catch(() => setAuth("out"));
+  }, []);
+
+  // charge les réglages enregistrés dans le brouillon (tant qu'on n'a rien modifié)
+  useEffect(() => {
+    if (ready && !dirty) setDraft(toDraft(overrides));
+  }, [ready, overrides, dirty]);
+
+  const login = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setLoginErr("");
+    try {
+      const r = await post("login.php", { password: pwd });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.ok) {
+        setAuth("in");
+        setPwd("");
+      } else setLoginErr(j.error || "Connexion impossible (le serveur PHP est-il actif ?)");
+    } catch {
+      setLoginErr("Serveur injoignable. Cette page ne fonctionne qu'une fois le site hébergé avec PHP.");
+    }
+    setBusy(false);
+  };
+
+  const logout = async () => {
+    await post("logout.php").catch(() => {});
+    setAuth("out");
+  };
+
+  // ---- édition du brouillon ----
+  const getP = (id: string): ProductOverride => draft.products[id] ?? {};
+  const patch = (id: string, v: Partial<ProductOverride>) => {
+    setDraft((d) => ({ ...d, products: { ...d.products, [id]: { ...d.products[id], ...v } } }));
+    setDirty(true);
+  };
+  const setPrice = (id: string, label: string, val: number) => {
+    const cur = getP(id);
+    patch(id, { prices: { ...(cur.prices ?? {}), [label]: val } });
+  };
+  const setSite = (k: keyof SiteOverride, v: string) => {
+    setDraft((d) => ({ ...d, site: { ...d.site, [k]: v } }));
+    setDirty(true);
+  };
+
+  const filtered = useMemo(
+    () =>
+      PRODUCTS.filter(
+        (p) => (cat === "all" || p.category === cat) && p.name.toLowerCase().includes(q.trim().toLowerCase())
+      ),
+    [cat, q]
+  );
+
+  const applyPct = () => {
+    const n = parseFloat(pct.replace(",", "."));
+    if (!isFinite(n) || n === 0) return;
+    if (!confirm(`Appliquer ${n > 0 ? "+" : ""}${n} % à ${filtered.length} produit(s) affiché(s) ?`)) return;
+    setDraft((d) => {
+      const products = { ...d.products };
+      for (const p of filtered) {
+        const cur = products[p.id] ?? {};
+        const prices = { ...(cur.prices ?? {}) };
+        for (const v of p.variants) {
+          const base = prices[v.label] ?? v.price;
+          prices[v.label] = Math.max(0, Math.round((base * (1 + n / 100)) / 500) * 500);
+        }
+        products[p.id] = { ...cur, prices };
+      }
+      return { ...d, products };
+    });
+    setDirty(true);
+    setMsg({ t: "ok", s: `Hausse de ${n} % appliquée (arrondie à 500 FCFA). Pensez à enregistrer.` });
+  };
+
+  const save = async () => {
+    setBusy(true);
+    setMsg(null);
+    // on n'enregistre que ce qui diffère des valeurs par défaut
+    const products: Record<string, ProductOverride> = {};
+    for (const p of PRODUCTS) {
+      const o = draft.products[p.id];
+      if (!o) continue;
+      const c: ProductOverride = {};
+      if (o.hidden) c.hidden = true;
+      if (o.soldOut) c.soldOut = true;
+      if (o.badge !== undefined && o.badge !== (p.badge ?? "")) c.badge = o.badge;
+      if (o.name && o.name !== p.name) c.name = o.name;
+      for (const v of p.variants) {
+        const val = o.prices?.[v.label];
+        if (typeof val === "number" && val !== v.price) (c.prices ??= {})[v.label] = val;
+      }
+      if (Object.keys(c).length) products[p.id] = c;
+    }
+    const site: SiteOverride = {};
+    (Object.keys(draft.site) as (keyof SiteOverride)[]).forEach((k) => {
+      const v = (draft.site[k] ?? "").trim();
+      const base = k === "name" ? BASE_SITE.name : k === "tagline" ? BASE_SITE.tagline : k === "whatsappNumber" ? BASE_SITE.whatsappNumber : BASE_SITE.contact[k as keyof typeof BASE_SITE.contact];
+      if (v && v !== base) site[k] = v;
+    });
+    try {
+      const r = await post("save.php", { site, products });
+      const j = await r.json().catch(() => ({}));
+      if (r.status === 401) {
+        setAuth("out");
+        setMsg({ t: "err", s: "Session expirée, reconnectez-vous." });
+      } else if (r.ok && j.ok) {
+        setDirty(false);
+        await reload();
+        setMsg({ t: "ok", s: "✔ Modifications enregistrées. Elles sont déjà visibles sur le site." });
+      } else setMsg({ t: "err", s: j.error || "Échec de l'enregistrement." });
+    } catch {
+      setMsg({ t: "err", s: "Serveur injoignable." });
+    }
+    setBusy(false);
+  };
+
+  // ---------------------------- rendu ----------------------------
+  if (auth === "checking") return <div className="adm-center"><p>Chargement…</p></div>;
+
+  if (auth === "out")
+    return (
+      <div className="adm-center">
+        <form className="adm-login" onSubmit={login}>
+          <div className="adm-logo">🔐</div>
+          <h1>Administration</h1>
+          <p>Entrez le mot de passe pour gérer la boutique.</p>
+          <input type="password" autoFocus placeholder="Mot de passe" value={pwd} onChange={(e) => setPwd(e.target.value)} autoComplete="current-password" />
+          {loginErr && <p className="adm-err">{loginErr}</p>}
+          <button className="adm-btn primary" disabled={busy || !pwd}>{busy ? "Connexion…" : "Se connecter"}</button>
+          <a href="/" className="adm-link">← Retour au site</a>
+        </form>
+      </div>
+    );
+
+  const siteVal = (k: keyof SiteOverride, d: string) => draft.site[k] ?? d;
+
+  return (
+    <div className="adm">
+      <header className="adm-top">
+        <div>
+          <h1>Administration</h1>
+          <p>Modifiez vos prix et réglages — visibles tout de suite sur le site après enregistrement.</p>
+        </div>
+        <div className="adm-top-actions">
+          <a className="adm-btn" href="/" target="_blank" rel="noopener noreferrer">Voir le site ↗</a>
+          <button className="adm-btn" onClick={logout}>Déconnexion</button>
+        </div>
+      </header>
+
+      <div className="adm-tabs">
+        <button className={tab === "products" ? "on" : ""} onClick={() => setTab("products")}>📦 Produits & prix</button>
+        <button className={tab === "site" ? "on" : ""} onClick={() => setTab("site")}>⚙️ Infos du site</button>
+      </div>
+
+      {tab === "site" && (
+        <section className="adm-panel">
+          <h2>Informations du site</h2>
+          <p className="adm-hint">Ces informations remplacent celles par défaut. Laissez vide pour garder la valeur d'origine.</p>
+          <div className="adm-form">
+            <label>Nom du site<input value={siteVal("name", BASE_SITE.name)} onChange={(e) => setSite("name", e.target.value)} /></label>
+            <label>Slogan<input value={siteVal("tagline", BASE_SITE.tagline)} onChange={(e) => setSite("tagline", e.target.value)} /></label>
+            <label>Numéro WhatsApp des commandes <small>(format international, sans + ni espaces — ex : 221771234567)</small>
+              <input inputMode="numeric" value={siteVal("whatsappNumber", BASE_SITE.whatsappNumber)} onChange={(e) => setSite("whatsappNumber", e.target.value)} />
+            </label>
+            <label>WhatsApp affiché<input value={siteVal("whatsappDisplay", BASE_SITE.contact.whatsappDisplay)} onChange={(e) => setSite("whatsappDisplay", e.target.value)} /></label>
+            <label>Téléphone affiché<input value={siteVal("phoneDisplay", BASE_SITE.contact.phoneDisplay)} onChange={(e) => setSite("phoneDisplay", e.target.value)} /></label>
+            <label>Localisation<input value={siteVal("location", BASE_SITE.contact.location)} onChange={(e) => setSite("location", e.target.value)} /></label>
+            <label>Horaires<input value={siteVal("hours", BASE_SITE.contact.hours)} onChange={(e) => setSite("hours", e.target.value)} /></label>
+          </div>
+        </section>
+      )}
+
+      {tab === "products" && (
+        <section className="adm-panel">
+          <div className="adm-tools">
+            <div className="adm-chips">
+              {CATEGORIES.map((c) => (
+                <button key={c.id} className={cat === c.id ? "on" : ""} onClick={() => setCat(c.id)}>{c.label}</button>
+              ))}
+            </div>
+            <input className="adm-search" placeholder="Rechercher un produit…" value={q} onChange={(e) => setQ(e.target.value)} />
+            <div className="adm-pct">
+              <span>Changer tous les prix affichés de</span>
+              <input value={pct} onChange={(e) => setPct(e.target.value)} inputMode="decimal" aria-label="Pourcentage" />
+              <span>%</span>
+              <button className="adm-btn" onClick={applyPct}>Appliquer</button>
+            </div>
+          </div>
+          <p className="adm-hint">{filtered.length} produit(s). Cochez « Masqué » pour retirer un produit du site, « Épuisé » pour l'afficher comme indisponible.</p>
+
+          <div className="adm-list">
+            {filtered.map((p) => {
+              const o = getP(p.id);
+              return (
+                <article key={p.id} className={`adm-item ${o.hidden ? "is-hidden" : ""}`}>
+                  <div className="adm-item-head">
+                    <input className="adm-name" value={o.name ?? p.name} onChange={(e) => patch(p.id, { name: e.target.value })} aria-label="Nom" />
+                    <span className="adm-cat">{p.category}</span>
+                  </div>
+                  <div className="adm-flags">
+                    <label><input type="checkbox" checked={!!o.hidden} onChange={(e) => patch(p.id, { hidden: e.target.checked })} /> Masqué</label>
+                    <label><input type="checkbox" checked={!!o.soldOut} onChange={(e) => patch(p.id, { soldOut: e.target.checked })} /> Épuisé</label>
+                    <label className="adm-badge-in">Étiquette
+                      <input value={o.badge ?? p.badge ?? ""} placeholder="ex : Promo" onChange={(e) => patch(p.id, { badge: e.target.value })} />
+                    </label>
+                  </div>
+                  <div className="adm-prices">
+                    {p.variants.map((v) => {
+                      const cur = o.prices?.[v.label] ?? v.price;
+                      return (
+                        <label key={v.label}>
+                          <span>{v.label}</span>
+                          <div className="adm-price-in">
+                            <input type="number" min={0} step={500} value={cur} onChange={(e) => setPrice(p.id, v.label, Number(e.target.value))} />
+                            <em>FCFA</em>
+                          </div>
+                          <small>{formatPrice(cur)}</small>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      <div className="adm-savebar">
+        <span>{dirty ? "● Modifications non enregistrées" : "Tout est enregistré"}</span>
+        {msg && <span className={msg.t === "ok" ? "adm-ok" : "adm-err"}>{msg.s}</span>}
+        <button className="adm-btn primary" onClick={save} disabled={busy || !dirty}>{busy ? "Enregistrement…" : "Enregistrer"}</button>
+      </div>
+    </div>
+  );
+}
