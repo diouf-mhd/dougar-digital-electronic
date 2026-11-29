@@ -291,7 +291,7 @@ const consoles: Product[] = [
   { id: "ps4-slim", category: "console", name: "PlayStation 4 Slim", subtitle: "Compacte, 1080p HDR", art: "console-ps4",
     colors: [c("Noir", "#1c1c1e")], variantLabel: "Stockage", variants: [{ label: "500 Go", price: 175000 }, { label: "1 To", price: 195000 }] },
   { id: "ps4-pro", category: "console", name: "PlayStation 4 Pro", subtitle: "4K et HDR", art: "console-ps4",
-    colors: [c("Noir", "#1c1c1e")], variantLabel: "Stockage", variants: [{ label: "1 To", price: 240000 }] },
+    colors: [c("Blanc", "#f2f2f4")], variantLabel: "Stockage", variants: [{ label: "1 To", price: 240000 }] },
   { id: "ps5", category: "console", name: "PlayStation 5", subtitle: "SSD ultra-rapide, 4K 120 Hz", art: "console-ps5", badge: "Populaire",
     colors: [c("Blanc", "#f2f2f4")], variantLabel: "Version", variants: [{ label: "Digitale", price: 330000 }, { label: "Standard (lecteur)", price: 370000 }] },
   { id: "ps5-slim", category: "console", name: "PlayStation 5 Slim", subtitle: "Plus compacte, SSD 1 To", art: "console-ps5",
