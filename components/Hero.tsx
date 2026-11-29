@@ -5,6 +5,11 @@ import { findPhoto } from "@/lib/photo";
 import { shade } from "@/lib/utils";
 import DeviceArt from "./DeviceArt";
 
+/**
+ * Le haut de page affiche les PHOTOS des produits rangées dans  public/images/<produit>/<couleur>.png
+ * (ex : public/images/iphone-17-pro-max/orange-cosmique.png). Les produits de chaque slide sont définis
+ * dans data/slides.ts (champ "photos"). Sans photo, ce sont les illustrations qui s'affichent.
+ */
 export default function Hero({ onPick, images = [] }: { onPick: (cat: string) => void; images?: string[] }) {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -55,6 +60,7 @@ export default function Hero({ onPick, images = [] }: { onPick: (cat: string) =>
             key={k}
             className={`slide ${k === i ? "is-active" : ""} ${withPhotos ? "light" : ""}`}
             style={{
+              ["--glow" as string]: s.glow,
               background: withPhotos
                 ? `radial-gradient(55% 75% at 72% 50%, ${s.glow}38, transparent 72%), linear-gradient(135deg, #f8f9fc, #e4e8f0)`
                 : `radial-gradient(60% 70% at 72% 50%, ${s.glow}44, transparent 70%), linear-gradient(135deg, ${s.bg[0]}, ${s.bg[1]})`,
