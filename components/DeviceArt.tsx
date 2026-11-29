@@ -262,6 +262,48 @@ export default function DeviceArt({ kind, color, className, uid = "d" }: Props) 
           <ellipse cx={100} cy={182} rx={26} ry={8} fill="#1d1f24" />
         </>
       );
+    case "console-ps5":
+      return wrap(
+        <>
+          <rect x={52} y={176} width={96} height={10} rx={5} fill="#1d1f24" opacity={0.35} />
+          <path d="M72 24 Q100 6 128 24 L136 172 Q100 184 64 172 Z" fill={base} stroke={edge} filter={`url(#${id}-sh)`} />
+          <path d="M100 14 Q104 14 108 28 L112 176 L100 178 L88 176 L92 28 Q96 14 100 14 Z" fill={light ? "#1d1f24" : "#f5f5f5"} opacity={0.9} />
+          <circle cx={100} cy={160} r={3.5} fill="#5aa7ff" />
+        </>
+      );
+    case "console-ps4":
+      return wrap(
+        <>
+          <ellipse cx={100} cy={150} rx={78} ry={8} fill="#1d1f24" opacity={0.3} />
+          <path d="M34 130 L56 74 L172 74 L150 130 Z" fill={base} stroke={edge} filter={`url(#${id}-sh)`} />
+          <path d="M34 130 L150 130 L150 140 L34 140 Z" fill={lo} />
+          <path d="M60 96 L162 96" stroke={hi} strokeWidth={2.5} opacity={0.7} />
+          <rect x={44} y={134} width={16} height={3} rx={1.5} fill="#5aa7ff" />
+        </>
+      );
+    case "console-ps3":
+      return wrap(
+        <>
+          <ellipse cx={100} cy={152} rx={80} ry={8} fill="#1d1f24" opacity={0.3} />
+          <rect x={26} y={72} width={148} height={74} rx={14} fill={base} stroke={edge} filter={`url(#${id}-sh)`} />
+          <path d="M26 96 Q100 82 174 96" stroke={hi} strokeWidth={2} fill="none" opacity={0.6} />
+          <rect x={44} y={112} width={48} height={5} rx={2.5} fill="#0e0f12" />
+          <circle cx={150} cy={118} r={5} fill="#0e0f12" stroke={edge} />
+        </>
+      );
+    case "controller":
+      return wrap(
+        <>
+          <ellipse cx={100} cy={158} rx={70} ry={7} fill="#1d1f24" opacity={0.3} />
+          <path d="M52 68 Q100 52 148 68 Q176 74 182 118 Q186 150 168 152 Q150 154 138 128 L62 128 Q50 154 32 152 Q14 150 18 118 Q24 74 52 68 Z" fill={base} stroke={edge} filter={`url(#${id}-sh)`} />
+          <rect x={80} y={78} width={40} height={20} rx={6} fill={lo} opacity={0.55} />
+          <circle cx={76} cy={112} r={11} fill="#16171b" stroke={hi} />
+          <circle cx={124} cy={112} r={11} fill="#16171b" stroke={hi} />
+          <path d="M44 86 v14 M37 93 h14" stroke={hi} strokeWidth={3.5} strokeLinecap="round" />
+          <circle cx={156} cy={86} r={3.5} fill={hi} /><circle cx={150} cy={93} r={3.5} fill={hi} />
+          <circle cx={162} cy={93} r={3.5} fill={hi} /><circle cx={156} cy={100} r={3.5} fill={hi} />
+        </>
+      );
     default:
       return wrap(<rect x={50} y={50} width={100} height={100} rx={20} fill={base} />);
   }

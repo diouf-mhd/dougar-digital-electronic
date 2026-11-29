@@ -1,4 +1,4 @@
-export type Category = "iphone" | "ipad" | "watch" | "chargeur" | "accessoire";
+export type Category = "iphone" | "ipad" | "watch" | "chargeur" | "accessoire" | "console";
 
 export type ArtKind =
   | "iphone-cam1" // XR
@@ -19,7 +19,11 @@ export type ArtKind =
   | "glass"
   | "airtag"
   | "pencil"
-  | "carmount";
+  | "carmount"
+  | "console-ps5"
+  | "console-ps4"
+  | "console-ps3"
+  | "controller";
 
 export interface ColorOption {
   name: string;

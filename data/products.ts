@@ -279,7 +279,36 @@ const accessories: Product[] = [
     colors: [c("Blanc", "#f5f5f5")], variantLabel: "Version", variants: one(15000) },
 ];
 
-export const PRODUCTS: Product[] = [...iphones, ...ipads, ...watches, ...chargers, ...accessories];
+
+// ---------------- Consoles PlayStation ----------------
+const consoles: Product[] = [
+  { id: "ps3", category: "console", name: "PlayStation 3", subtitle: "PS3 — jeux et Blu-ray", art: "console-ps3",
+    colors: [c("Noir", "#1c1c1e")], variantLabel: "Stockage", variants: [{ label: "160 Go", price: 85000 }, { label: "320 Go", price: 100000 }] },
+  { id: "ps3-slim", category: "console", name: "PlayStation 3 Slim", subtitle: "Plus fine et silencieuse", art: "console-ps3",
+    colors: [c("Noir", "#1c1c1e")], variantLabel: "Stockage", variants: [{ label: "160 Go", price: 95000 }, { label: "320 Go", price: 110000 }] },
+  { id: "ps4", category: "console", name: "PlayStation 4", subtitle: "PS4 — 1080p", art: "console-ps4",
+    colors: [c("Noir", "#1c1c1e")], variantLabel: "Stockage", variants: [{ label: "500 Go", price: 150000 }, { label: "1 To", price: 170000 }] },
+  { id: "ps4-slim", category: "console", name: "PlayStation 4 Slim", subtitle: "Compacte, 1080p HDR", art: "console-ps4",
+    colors: [c("Noir", "#1c1c1e")], variantLabel: "Stockage", variants: [{ label: "500 Go", price: 175000 }, { label: "1 To", price: 195000 }] },
+  { id: "ps4-pro", category: "console", name: "PlayStation 4 Pro", subtitle: "4K et HDR", art: "console-ps4",
+    colors: [c("Noir", "#1c1c1e")], variantLabel: "Stockage", variants: [{ label: "1 To", price: 240000 }] },
+  { id: "ps5", category: "console", name: "PlayStation 5", subtitle: "SSD ultra-rapide, 4K 120 Hz", art: "console-ps5", badge: "Populaire",
+    colors: [c("Blanc", "#f2f2f4")], variantLabel: "Version", variants: [{ label: "Digitale", price: 330000 }, { label: "Standard (lecteur)", price: 370000 }] },
+  { id: "ps5-slim", category: "console", name: "PlayStation 5 Slim", subtitle: "Plus compacte, SSD 1 To", art: "console-ps5",
+    colors: [c("Blanc", "#f2f2f4")], variantLabel: "Version", variants: [{ label: "Digitale 1 To", price: 360000 }, { label: "Standard 1 To", price: 400000 }] },
+  { id: "ps5-pro", category: "console", name: "PlayStation 5 Pro", subtitle: "Le plus puissant, SSD 2 To", art: "console-ps5", badge: "Nouveau",
+    colors: [c("Noir", "#1c1c1e")], variantLabel: "Version", variants: one(550000) },
+  { id: "manette-dualshock-4", category: "console", name: "Manette DualShock 4", subtitle: "PS4 — sans fil", art: "controller",
+    colors: [c("Noir", "#1c1c1e"), c("Rouge", "#b3202e"), c("Bleu", "#2e5aa8"), c("Blanc", "#f2f2f4"), c("Camouflage", "#6b7a5a")],
+    variantLabel: "Version", variants: one(35000) },
+  { id: "manette-dualsense", category: "console", name: "Manette DualSense", subtitle: "PS5 — retour haptique", art: "controller",
+    colors: [c("Blanc", "#f2f2f4"), c("Noir minuit", "#1c1c24"), c("Rouge cosmique", "#a3192b"), c("Bleu nova", "#3a56c4"), c("Rose chroma", "#d95f9a"), c("Violet galactique", "#6b4aa0"), c("Camouflage", "#7a7f6e")],
+    variantLabel: "Version", variants: one(55000) },
+  { id: "manette-dualsense-edge", category: "console", name: "Manette DualSense Edge", subtitle: "PS5 — personnalisable, pro", art: "controller", badge: "Pro",
+    colors: [c("Blanc", "#f2f2f4")], variantLabel: "Version", variants: one(140000) },
+];
+
+export const PRODUCTS: Product[] = [...iphones, ...ipads, ...watches, ...chargers, ...accessories, ...consoles];
 
 export const CATEGORIES: { id: Category | "all"; label: string; icon: string }[] = [
   { id: "all", label: "Tout", icon: "✦" },
@@ -288,4 +317,5 @@ export const CATEGORIES: { id: Category | "all"; label: string; icon: string }[]
   { id: "watch", label: "Apple Watch", icon: "⌚" },
   { id: "chargeur", label: "Chargeurs", icon: "🔌" },
   { id: "accessoire", label: "Accessoires", icon: "🎧" },
+  { id: "console", label: "Consoles", icon: "🎮" },
 ];

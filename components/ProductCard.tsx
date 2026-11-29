@@ -17,7 +17,7 @@ export default function ProductCard({ p, images = [] }: { p: Product; images?: s
   const light = color.hex.toLowerCase();
 
   // Photo : /images/<id>/<couleur>.png  (ou /images/<id>.png), sinon illustration
-  const photo = findPhoto(images, p.id, color.name) ?? (p.image && images.includes(p.image) ? p.image : undefined);
+  const photo = findPhoto(images, p.id, color.name, true, p.colors.length === 1) ?? (p.image && images.includes(p.image) ? p.image : undefined);
 
   const order = singleOrderLink({
     name: p.name,
