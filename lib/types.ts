@@ -57,6 +57,8 @@ export interface CartLine {
   variant: string;
   price: number;
   qty: number;
+  /** Chemin de la photo (ex: /images/iphone-17/sauge.png), joint au message WhatsApp */
+  photo?: string;
 }
 
 // ---- Réglages enregistrés depuis la page admin ----

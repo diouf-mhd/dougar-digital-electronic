@@ -20,11 +20,18 @@ export function isLight(hex: string): boolean {
   return l > 170;
 }
 
+/** Lien complet vers la photo (https://ton-site.com/images/...) ; vide si pas de photo */
+export function photoUrl(path?: string): string {
+  if (!path) return "";
+  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  return origin + encodeURI(path);
+}
+
 type WaSite = { name: string; whatsappNumber: string };
 const waLink = (number: string, text: string) => `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
 
 export function singleOrderLink(
-  p: { name: string; color: string; variantLabel: string; variant: string; price: number },
+  p: { name: string; color: string; variantLabel: string; variant: string; price: number; photo?: string },
   site: WaSite
 ) {
   const msg =
@@ -32,15 +39,20 @@ export function singleOrderLink(
     `*Produit :* ${p.name}\n` +
     `*Couleur :* ${p.color}\n` +
     `*${p.variantLabel} :* ${p.variant}\n` +
-    `*Prix :* ${formatPrice(p.price)}\n\n` +
-    `Est-il disponible ? Merci.`;
+    `*Prix :* ${formatPrice(p.price)}\n` +
+    (photoUrl(p.photo) ? `*Photo :* ${photoUrl(p.photo)}\n` : "") +
+    `\nEst-il disponible ? Merci.`;
   return waLink(site.whatsappNumber, msg);
 }
 
 export function cartOrderLink(lines: CartLine[], site: WaSite) {
   const total = lines.reduce((s, l) => s + l.price * l.qty, 0);
   const body = lines
-    .map((l) => `• ${l.qty} x *${l.name}* — ${l.color} — ${l.variant} — ${formatPrice(l.price * l.qty)}`)
+    .map(
+      (l) =>
+        `• ${l.qty} x *${l.name}* — ${l.color} — ${l.variant} — ${formatPrice(l.price * l.qty)}` +
+        (photoUrl(l.photo) ? `\n   Photo : ${photoUrl(l.photo)}` : "")
+    )
     .join("\n");
   const msg =
     `Bonjour 👋, je souhaite passer cette commande sur ${site.name} :\n\n${body}\n\n` +

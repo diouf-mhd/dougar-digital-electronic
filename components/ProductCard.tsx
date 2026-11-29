@@ -25,6 +25,7 @@ export default function ProductCard({ p, images = [] }: { p: Product; images?: s
     variantLabel: p.variantLabel,
     variant: variant.label,
     price: variant.price,
+    photo,
   }, site);
 
   return (
@@ -41,7 +42,7 @@ export default function ProductCard({ p, images = [] }: { p: Product; images?: s
 
       <div className="card-body">
         <h3 className="card-title">{p.name}</h3>
-        <p className="card-sub">{p.subtitle ?? (p.year ? `Sortie ${p.year}` : "\u00a0")}</p>
+        <p className="card-sub">{p.subtitle ?? (p.year ? `Sortie ${p.year}` : " ")}</p>
 
         <div className="swatches" role="radiogroup" aria-label="Couleur">
           {p.colors.map((col, k) => (
@@ -84,27 +85,28 @@ export default function ProductCard({ p, images = [] }: { p: Product; images?: s
         {p.soldOut ? (
           <div className="card-actions"><span className="btn-soldout">Indisponible pour le moment</span></div>
         ) : (
-          <div className="card-actions">
-            <a href={order} target="_blank" rel="noopener noreferrer" className="btn-wa">
-              <WaIcon /> <span>Commander</span>
-            </a>
-            <button
-              className="btn-cart"
-              aria-label="Ajouter au panier"
-              title="Ajouter au panier"
-              onClick={() =>
-                add({
-                  productId: p.id,
-                  name: p.name,
-                  color: color.name,
-                  variant: variant.label,
-                  price: variant.price,
-                })
-              }
-            >
-              +🛒
-            </button>
-          </div>
+        <div className="card-actions">
+          <a href={order} target="_blank" rel="noopener noreferrer" className="btn-wa">
+            <WaIcon /> <span>Commander</span>
+          </a>
+          <button
+            className="btn-cart"
+            aria-label="Ajouter au panier"
+            title="Ajouter au panier"
+            onClick={() =>
+              add({
+                productId: p.id,
+                name: p.name,
+                color: color.name,
+                variant: variant.label,
+                price: variant.price,
+                photo,
+              })
+            }
+          >
+            +🛒
+          </button>
+        </div>
         )}
       </div>
     </article>
