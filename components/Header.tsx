@@ -24,7 +24,7 @@ export default function Header() {
         <a href="#home" className="logo" title={site.name}>
           {logoOk ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src="/logo.png" alt="" className="logo-img" onError={() => setLogoOk(false)} />
+            <img src="/logo.png" alt="" className="logo-img" width={44} height={44} style={{ width: 44, height: 44, objectFit: "contain", flex: "none", borderRadius: "50%" }} onError={() => setLogoOk(false)} />
           ) : (
             <span className="logo-mark">{site.name.charAt(0)}</span>
           )}
