@@ -20,7 +20,7 @@ export const SITE = {
   },
 
   // Crédit développeur (pied de page)
-  developer: { name: "Moussa Diouf", url: "http://moussadioufportfolio.kesug.com" },
+  developer: { name: " Développer par Moussa Diouf", url: "http://moussadioufportfolio.kesug.com" },
 
   currency: "FCFA",
 };

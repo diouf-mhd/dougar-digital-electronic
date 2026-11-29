@@ -63,7 +63,7 @@ export default function Hero({ onPick, images = [] }: { onPick: (cat: string) =>
               ["--glow" as string]: s.glow,
               background: withPhotos
                 ? `radial-gradient(55% 75% at 72% 50%, ${s.glow}38, transparent 72%), linear-gradient(135deg, #f8f9fc, #e4e8f0)`
-                : `radial-gradient(60% 70% at 72% 50%, ${s.glow}44, transparent 70%), linear-gradient(135deg, ${s.bg[0]}, ${s.bg[1]})`,
+                : `radial-gradient(60% 70% at 72% 50%, ${s.glow}88, transparent 72%), linear-gradient(135deg, ${s.bg[0]}, ${s.bg[1]})`,
             }}
             aria-hidden={k !== i}
           >
