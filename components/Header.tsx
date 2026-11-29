@@ -16,10 +16,11 @@ export default function Header() {
   return (
     <header className="navbar">
       <div className="navbar-inner">
-        <a href="#home" className="logo">
-          <span className="logo-mark">{site.name.charAt(0)}</span>
-          <span className="logo-text">{site.name}</span>
-        </a>
+       <a href="#home" className="logo">
+  {/* eslint-disable-next-line @next/next/no-img-element */}
+  <img src="/logo.png" alt={site.name} className="logo-img" />
+  <span className="logo-text">{site.name}</span>
+</a>
         <nav className={`nav ${menu ? "open" : ""}`}>
           {links.map(([h, l]) => (
             <a key={h} href={h} onClick={() => setMenu(false)}>{l}</a>
