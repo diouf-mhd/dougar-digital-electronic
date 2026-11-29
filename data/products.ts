@@ -297,7 +297,7 @@ const consoles: Product[] = [
   { id: "ps5-slim", category: "console", name: "PlayStation 5 Slim", subtitle: "Plus compacte, SSD 1 To", art: "console-ps5",
     colors: [c("Blanc", "#f2f2f4")], variantLabel: "Version", variants: [{ label: "Digitale 1 To", price: 360000 }, { label: "Standard 1 To", price: 400000 }] },
   { id: "ps5-pro", category: "console", name: "PlayStation 5 Pro", subtitle: "Le plus puissant, SSD 2 To", art: "console-ps5", badge: "Nouveau",
-    colors: [c("Noir", "#1c1c1e")], variantLabel: "Version", variants: one(550000) },
+    colors: [c("Blanc", "#f2f2f4")], variantLabel: "Version", variants: one(550000) },
   { id: "manette-dualshock-4", category: "console", name: "Manette DualShock 4", subtitle: "PS4 — sans fil", art: "controller",
     colors: [c("Noir", "#1c1c1e"), c("Rouge", "#b3202e"), c("Bleu", "#2e5aa8"), c("Blanc", "#f2f2f4"), c("Camouflage", "#6b7a5a")],
     variantLabel: "Version", variants: one(35000) },
