@@ -304,6 +304,193 @@ export default function DeviceArt({ kind, color, className, uid = "d" }: Props) 
           <circle cx={162} cy={93} r={3.5} fill={hi} /><circle cx={156} cy={100} r={3.5} fill={hi} />
         </>
       );
+    case "tv":
+      return wrap(
+        <>
+          <rect x={20} y={40} width={160} height={100} rx={6} fill={base} stroke={edge} filter={`url(#${id}-sh)`} />
+          <rect x={26} y={46} width={148} height={88} rx={3} fill="#0b0f1a" />
+          <path d="M26 46 H112 L64 134 H26 Z" fill="#fff" opacity={0.07} />
+          <path d="M82 140 H118 L128 158 H72 Z" fill={lo} />
+          <rect x={54} y={158} width={92} height={6} rx={3} fill={lo} />
+        </>
+      );
+    case "microwave":
+      return wrap(
+        <>
+          <rect x={20} y={60} width={160} height={98} rx={10} fill={base} stroke={edge} filter={`url(#${id}-sh)`} />
+          <rect x={30} y={70} width={104} height={78} rx={6} fill="#12151b" stroke={hi} />
+          <path d="M30 70 H90 L54 148 H30 Z" fill="#fff" opacity={0.06} />
+          <rect x={142} y={72} width={30} height={14} rx={3} fill="#0b1a12" />
+          <circle cx={157} cy={112} r={9} fill={hi} stroke={edge} />
+          <rect x={144} y={130} width={26} height={7} rx={3} fill={lo} />
+          <rect x={144} y={140} width={26} height={7} rx={3} fill={lo} />
+        </>
+      );
+    case "coffee":
+      return wrap(
+        <>
+          <rect x={58} y={26} width={84} height={130} rx={14} fill={base} stroke={edge} filter={`url(#${id}-sh)`} />
+          <rect x={70} y={40} width={60} height={22} rx={5} fill="#0b0f1a" />
+          <circle cx={100} cy={78} r={7} fill={hi} stroke={edge} />
+          <rect x={92} y={96} width={16} height={10} rx={3} fill={lo} />
+          <rect x={80} y={118} width={40} height={30} rx={5} fill="#f5f5f5" opacity={0.95} />
+          <path d="M120 124 q12 0 12 9 q0 9 -12 9" fill="none" stroke="#f5f5f5" strokeWidth={4} />
+          <rect x={52} y={156} width={96} height={12} rx={5} fill={lo} />
+        </>
+      );
+    case "ac":
+      return wrap(
+        <>
+          <rect x={16} y={48} width={168} height={62} rx={16} fill={base} stroke={edge} filter={`url(#${id}-sh)`} />
+          <rect x={28} y={92} width={144} height={10} rx={5} fill={lo} />
+          <circle cx={160} cy={66} r={3.5} fill="#5aa7ff" />
+          <path d="M50 124 q10 14 0 28 M100 126 q10 14 0 30 M150 124 q10 14 0 28" fill="none" stroke={hi} strokeWidth={3} strokeLinecap="round" opacity={0.7} />
+        </>
+      );
+    case "clipper":
+      return wrap(
+        <g transform="rotate(18 100 100)">
+          <rect x={80} y={34} width={40} height={128} rx={16} fill={base} stroke={edge} filter={`url(#${id}-sh)`} />
+          <rect x={82} y={20} width={36} height={18} rx={3} fill="#c9ccd1" stroke="#9a9ea6" />
+          <path d="M88 20 v10 M96 20 v10 M104 20 v10 M112 20 v10" stroke="#7d8189" strokeWidth={2} />
+          <circle cx={100} cy={72} r={8} fill={hi} stroke={edge} />
+          <rect x={92} y={100} width={16} height={34} rx={6} fill={lo} opacity={0.6} />
+        </g>
+      );
+    case "ups":
+      return wrap(
+        <>
+          <rect x={44} y={48} width={112} height={106} rx={10} fill={base} stroke={edge} filter={`url(#${id}-sh)`} />
+          <rect x={58} y={62} width={56} height={26} rx={4} fill="#0b1a12" />
+          <path d="M64 80 l8 -10 l8 7 l8 -10 l8 8" fill="none" stroke="#4be07a" strokeWidth={2.5} />
+          <circle cx={134} cy={70} r={5} fill="#4be07a" />
+          <circle cx={134} cy={86} r={5} fill={hi} />
+          <path d="M58 108 H142 M58 118 H142 M58 128 H142 M58 138 H142" stroke={lo} strokeWidth={3} strokeLinecap="round" opacity={0.6} />
+        </>
+      );
+    case "fridge":
+      return wrap(
+        <>
+          <rect x={56} y={12} width={88} height={176} rx={8} fill={base} stroke={edge} filter={`url(#${id}-sh)`} />
+          <path d="M56 70 H144" stroke={edge} strokeWidth={2} />
+          <rect x={130} y={30} width={5} height={30} rx={2.5} fill={lo} />
+          <rect x={130} y={84} width={5} height={50} rx={2.5} fill={lo} />
+          <rect x={64} y={20} width={20} height={6} rx={3} fill={hi} opacity={0.7} />
+        </>
+      );
+    case "freezer":
+      return wrap(
+        <>
+          <rect x={20} y={76} width={160} height={86} rx={8} fill={base} stroke={edge} filter={`url(#${id}-sh)`} />
+          <path d="M20 100 H180" stroke={edge} strokeWidth={2} />
+          <rect x={84} y={86} width={32} height={6} rx={3} fill={lo} />
+          <rect x={30} y={162} width={14} height={8} rx={2} fill="#2a2c33" />
+          <rect x={156} y={162} width={14} height={8} rx={2} fill="#2a2c33" />
+        </>
+      );
+    case "washer":
+      return wrap(
+        <>
+          <rect x={46} y={18} width={108} height={164} rx={10} fill={base} stroke={edge} filter={`url(#${id}-sh)`} />
+          <rect x={56} y={28} width={44} height={14} rx={3} fill="#0b0f1a" />
+          <circle cx={128} cy={35} r={7} fill={hi} stroke={edge} />
+          <circle cx={100} cy={114} r={38} fill={hi} stroke={edge} strokeWidth={4} />
+          <circle cx={100} cy={114} r={30} fill="#12151b" />
+          <path d="M82 104 Q100 92 118 104" fill="none" stroke="#fff" strokeWidth={3} opacity={0.35} />
+        </>
+      );
+    case "fan":
+      return wrap(
+        <>
+          <circle cx={100} cy={68} r={48} fill="none" stroke={edge} strokeWidth={4} />
+          <circle cx={100} cy={68} r={36} fill="none" stroke={hi} strokeWidth={1.5} opacity={0.5} />
+          <g fill={base} stroke={edge}>
+            <ellipse cx={100} cy={46} rx={9} ry={20} />
+            <ellipse cx={119} cy={79} rx={9} ry={20} transform="rotate(120 119 79)" />
+            <ellipse cx={81} cy={79} rx={9} ry={20} transform="rotate(-120 81 79)" />
+          </g>
+          <circle cx={100} cy={68} r={8} fill={lo} />
+          <rect x={95} y={118} width={10} height={48} rx={4} fill={base} stroke={edge} />
+          <ellipse cx={100} cy={174} rx={40} ry={9} fill={base} stroke={edge} />
+        </>
+      );
+    case "blender":
+      return wrap(
+        <>
+          <path d="M68 26 H132 L122 118 H78 Z" fill="#dfe9ee" opacity={0.78} stroke={edge} strokeWidth={2} filter={`url(#${id}-sh)`} />
+          <rect x={64} y={18} width={72} height={12} rx={5} fill={base} stroke={edge} />
+          <path d="M78 96 H122 L120 112 H80 Z" fill="#b8ccd6" opacity={0.7} />
+          <rect x={64} y={118} width={72} height={52} rx={10} fill={base} stroke={edge} />
+          <circle cx={100} cy={144} r={8} fill={hi} stroke={edge} />
+        </>
+      );
+    case "vacuum":
+      return wrap(
+        <>
+          <ellipse cx={100} cy={166} rx={64} ry={8} fill="#1d1f24" opacity={0.25} />
+          <rect x={48} y={108} width={100} height={48} rx={22} fill={base} stroke={edge} filter={`url(#${id}-sh)`} />
+          <circle cx={70} cy={160} r={11} fill="#2a2c33" /><circle cx={128} cy={160} r={11} fill="#2a2c33" />
+          <rect x={78} y={100} width={44} height={14} rx={6} fill={lo} />
+          <path d="M148 128 Q184 120 176 80 Q170 50 140 44" fill="none" stroke="#3a3c42" strokeWidth={7} strokeLinecap="round" />
+          <rect x={126} y={38} width={26} height={12} rx={5} fill={hi} stroke={edge} />
+        </>
+      );
+    case "ricecooker":
+      return wrap(
+        <>
+          <rect x={46} y={86} width={108} height={72} rx={20} fill={base} stroke={edge} filter={`url(#${id}-sh)`} />
+          <path d="M50 92 Q100 30 150 92 Z" fill={hi} stroke={edge} />
+          <rect x={92} y={50} width={16} height={8} rx={4} fill={lo} />
+          <rect x={72} y={116} width={56} height={16} rx={5} fill="#0b1a12" />
+          <circle cx={84} cy={142} r={4} fill="#e0702f" /><circle cx={100} cy={142} r={4} fill="#4be07a" />
+          <path d="M154 100 q16 0 16 14 q0 12 -16 12" fill="none" stroke={edge} strokeWidth={5} />
+        </>
+      );
+    case "laptop":
+      return wrap(
+        <>
+          <rect x={36} y={42} width={128} height={90} rx={7} fill={base} stroke={edge} filter={`url(#${id}-sh)`} />
+          <rect x={42} y={48} width={116} height={78} rx={3} fill="#0b0f1a" />
+          <path d="M42 48 H100 L66 126 H42 Z" fill="#6fb4d8" opacity={0.12} />
+          <path d="M18 134 H182 L172 152 Q100 160 28 152 Z" fill={base} stroke={edge} />
+          <rect x={86} y={140} width={28} height={6} rx={3} fill={lo} />
+        </>
+      );
+    case "printer":
+      return wrap(
+        <>
+          <rect x={58} y={46} width={84} height={44} rx={3} fill="#fff" stroke="#c9ccd1" />
+          <path d="M68 58 H132 M68 68 H132 M68 78 H112" stroke="#c9ccd1" strokeWidth={3} strokeLinecap="round" />
+          <rect x={32} y={84} width={136} height={64} rx={10} fill={base} stroke={edge} filter={`url(#${id}-sh)`} />
+          <rect x={44} y={94} width={34} height={14} rx={3} fill="#0b1a12" />
+          <circle cx={150} cy={101} r={4} fill="#4be07a" />
+          <rect x={52} y={126} width={96} height={34} rx={3} fill="#fff" stroke="#c9ccd1" />
+        </>
+      );
+    case "keyboard":
+      return wrap(
+        <>
+          <rect x={14} y={96} width={124} height={56} rx={8} fill={base} stroke={edge} filter={`url(#${id}-sh)`} />
+          <g fill={hi} opacity={0.75}>
+            {[0, 1, 2, 3].map((r) => [0, 1, 2, 3, 4, 5, 6, 7].map((k) => (
+              <rect key={`${r}-${k}`} x={22 + k * 14} y={104 + r * 11} width={11} height={8} rx={2} />
+            )))}
+          </g>
+          <path d="M160 96 Q184 100 184 128 Q184 158 160 158 Q136 158 136 128 Q136 100 160 96 Z" fill={base} stroke={edge} filter={`url(#${id}-sh)`} />
+          <path d="M160 98 V120" stroke={edge} strokeWidth={2} />
+        </>
+      );
+    case "camera":
+      return wrap(
+        <>
+          <rect x={72} y={128} width={56} height={14} rx={6} fill={lo} />
+          <circle cx={100} cy={84} r={44} fill={base} stroke={edge} filter={`url(#${id}-sh)`} />
+          <circle cx={100} cy={84} r={26} fill="#101114" stroke="#3a3c42" strokeWidth={2} />
+          <circle cx={100} cy={84} r={16} fill={`url(#${id}-lens)`} />
+          <circle cx={93} cy={77} r={4} fill="#fff" opacity={0.55} />
+          <circle cx={100} cy={48} r={3} fill="#e0402f" />
+        </>
+      );
     default:
       return wrap(<rect x={50} y={50} width={100} height={100} rx={20} fill={base} />);
   }

@@ -291,7 +291,7 @@ const consoles: Product[] = [
   { id: "ps4-slim", category: "console", name: "PlayStation 4 Slim", subtitle: "Compacte, 1080p HDR", art: "console-ps4",
     colors: [c("Noir", "#1c1c1e")], variantLabel: "Stockage", variants: [{ label: "500 Go", price: 175000 }, { label: "1 To", price: 195000 }] },
   { id: "ps4-pro", category: "console", name: "PlayStation 4 Pro", subtitle: "4K et HDR", art: "console-ps4",
-    colors: [c("Blanc", "#f2f2f4")], variantLabel: "Stockage", variants: [{ label: "1 To", price: 240000 }] },
+    colors: [c("Noir", "#1c1c1e")], variantLabel: "Stockage", variants: [{ label: "1 To", price: 240000 }] },
   { id: "ps5", category: "console", name: "PlayStation 5", subtitle: "SSD ultra-rapide, 4K 120 Hz", art: "console-ps5", badge: "Populaire",
     colors: [c("Blanc", "#f2f2f4")], variantLabel: "Version", variants: [{ label: "Digitale", price: 330000 }, { label: "Standard (lecteur)", price: 370000 }] },
   { id: "ps5-slim", category: "console", name: "PlayStation 5 Slim", subtitle: "Plus compacte, SSD 1 To", art: "console-ps5",
@@ -308,7 +308,65 @@ const consoles: Product[] = [
     colors: [c("Blanc", "#f2f2f4")], variantLabel: "Version", variants: one(140000) },
 ];
 
-export const PRODUCTS: Product[] = [...iphones, ...ipads, ...watches, ...chargers, ...accessories, ...consoles];
+// ---------------- Maison, image, informatique, énergie ----------------
+const NOIR = c("Noir", "#1c1c1e"), BLANC = c("Blanc", "#f2f2f4"), INOX = c("Inox", "#b8bcc2"), ROUGE = c("Rouge", "#c22636");
+/** variantes à partir d'une liste [libellé, prix] */
+const vs = (...l: [string, number][]): Variant[] => l.map(([label, price]) => ({ label, price }));
+const MARQUES_TV = (a: number, b: number, d: number, e: number) => vs(["Hisense", a], ["TCL", b], ["LG", d], ["Samsung", e]);
+
+const maison: Product[] = [
+  // ----- Télévisions (la marque se choisit dans les options) -----
+  { id: "tv-32", category: "tv", name: 'Smart TV 32"', subtitle: "HD, Wi-Fi, YouTube, Netflix", art: "tv", colors: [NOIR], variantLabel: "Marque", variants: MARQUES_TV(85000, 90000, 105000, 110000) },
+  { id: "tv-43", category: "tv", name: 'Smart TV 43"', subtitle: "Full HD / 4K, Wi-Fi", art: "tv", colors: [NOIR], variantLabel: "Marque", variants: MARQUES_TV(150000, 155000, 185000, 195000) },
+  { id: "tv-50", category: "tv", name: 'Smart TV 50"', subtitle: "4K UHD, Wi-Fi", art: "tv", colors: [NOIR], variantLabel: "Marque", variants: MARQUES_TV(210000, 215000, 250000, 265000) },
+  { id: "tv-55", category: "tv", name: 'Smart TV 55"', subtitle: "4K UHD, Wi-Fi", art: "tv", colors: [NOIR], variantLabel: "Marque", variants: MARQUES_TV(260000, 270000, 320000, 340000) },
+  { id: "tv-65", category: "tv", name: 'Smart TV 65"', subtitle: "4K UHD, grand écran", art: "tv", colors: [NOIR], variantLabel: "Marque", variants: MARQUES_TV(380000, 395000, 480000, 500000) },
+  { id: "tv-75", category: "tv", name: 'Smart TV 75"', subtitle: "4K UHD, très grand écran", art: "tv", colors: [NOIR], variantLabel: "Marque", variants: MARQUES_TV(560000, 580000, 750000, 780000) },
+
+  // ----- Climatisation -----
+  { id: "clim-9000btu", category: "clim", name: "Climatiseur 9 000 BTU (1 CV)", subtitle: "Split mural — pièce jusqu'à 12 m²", art: "ac", colors: [BLANC], variantLabel: "Marque", variants: vs(["Midea", 190000], ["Hisense", 205000], ["LG", 260000]) },
+  { id: "clim-12000btu", category: "clim", name: "Climatiseur 12 000 BTU (1,5 CV)", subtitle: "Split mural — pièce jusqu'à 18 m²", art: "ac", colors: [BLANC], variantLabel: "Marque", variants: vs(["Midea", 215000], ["Hisense", 235000], ["LG", 295000]) },
+  { id: "clim-18000btu", category: "clim", name: "Climatiseur 18 000 BTU (2 CV)", subtitle: "Split mural — pièce jusqu'à 28 m²", art: "ac", colors: [BLANC], variantLabel: "Marque", variants: vs(["Midea", 330000], ["Hisense", 350000], ["LG", 420000]) },
+  { id: "clim-24000btu", category: "clim", name: "Climatiseur 24 000 BTU (2,5 CV)", subtitle: "Split mural — grande pièce / salon", art: "ac", colors: [BLANC], variantLabel: "Marque", variants: vs(["Midea", 430000], ["Hisense", 460000], ["LG", 540000]) },
+  { id: "ventilateur-sur-pied", category: "clim", name: "Ventilateur sur pied", subtitle: "3 vitesses, oscillant", art: "fan", colors: [NOIR, BLANC], variantLabel: "Taille", variants: vs(['16"', 18000], ['18"', 25000]) },
+  { id: "ventilateur-table", category: "clim", name: "Ventilateur de table", subtitle: "Compact et silencieux", art: "fan", colors: [NOIR, BLANC], variantLabel: "Taille", variants: vs(['12"', 12000], ['16"', 16000]) },
+
+  // ----- Électroménager -----
+  { id: "refrigerateur-1-porte", category: "electromenager", name: "Réfrigérateur 1 porte", subtitle: "Économe en énergie", art: "fridge", colors: [INOX, BLANC, NOIR], variantLabel: "Capacité", variants: vs(["120 L", 110000], ["170 L", 135000], ["230 L", 165000]) },
+  { id: "refrigerateur-2-portes", category: "electromenager", name: "Réfrigérateur 2 portes", subtitle: "Congélateur en haut, No Frost selon modèle", art: "fridge", colors: [INOX, BLANC, NOIR], variantLabel: "Capacité", variants: vs(["250 L", 210000], ["300 L", 245000], ["400 L", 330000]) },
+  { id: "refrigerateur-americain", category: "electromenager", name: "Réfrigérateur américain", subtitle: "Side-by-side, grande capacité", art: "fridge", colors: [INOX, NOIR], variantLabel: "Capacité", variants: vs(["500 L", 650000], ["600 L", 850000]) },
+  { id: "congelateur-coffre", category: "electromenager", name: "Congélateur coffre", subtitle: "Idéal pour commerces et familles", art: "freezer", colors: [BLANC], variantLabel: "Capacité", variants: vs(["150 L", 120000], ["250 L", 160000], ["350 L", 210000], ["500 L", 290000]) },
+  { id: "machine-a-laver-7kg", category: "electromenager", name: "Machine à laver 7 kg", subtitle: "Lavage automatique", art: "washer", colors: [BLANC, INOX], variantLabel: "Type", variants: vs(["Chargement dessus", 130000], ["Chargement frontal", 175000]) },
+  { id: "machine-a-laver-10kg", category: "electromenager", name: "Machine à laver 10 kg", subtitle: "Grande capacité familiale", art: "washer", colors: [BLANC, INOX], variantLabel: "Type", variants: vs(["Chargement dessus", 175000], ["Chargement frontal", 260000]) },
+  { id: "micro-ondes-20l", category: "electromenager", name: "Micro-ondes 20 L", subtitle: "Réchauffe et décongèle", art: "microwave", colors: [NOIR, INOX, BLANC], variantLabel: "Marque", variants: vs(["Midea", 45000], ["LG", 65000], ["Samsung", 70000]) },
+  { id: "micro-ondes-25l", category: "electromenager", name: "Micro-ondes 25 L", subtitle: "Avec grill selon modèle", art: "microwave", colors: [NOIR, INOX, BLANC], variantLabel: "Marque", variants: vs(["Midea", 55000], ["LG", 80000], ["Samsung", 85000]) },
+  { id: "micro-ondes-30l", category: "electromenager", name: "Micro-ondes 30 L", subtitle: "Grande capacité, grill", art: "microwave", colors: [NOIR, INOX, BLANC], variantLabel: "Marque", variants: vs(["Midea", 65000], ["LG", 95000], ["Samsung", 100000]) },
+  { id: "cafetiere-filtre", category: "electromenager", name: "Cafetière filtre", subtitle: "Café filtre maison", art: "coffee", colors: [NOIR, INOX], variantLabel: "Modèle", variants: vs(["10 tasses", 15000], ["12 tasses programmable", 25000]) },
+  { id: "machine-expresso", category: "electromenager", name: "Machine expresso", subtitle: "Pression 15 à 20 bars, buse vapeur", art: "coffee", colors: [NOIR, INOX, ROUGE], variantLabel: "Pression", variants: vs(["15 bars", 60000], ["20 bars", 90000]) },
+  { id: "machine-capsules", category: "electromenager", name: "Machine à capsules", subtitle: "Un café en 30 secondes", art: "coffee", colors: [NOIR, ROUGE, BLANC], variantLabel: "Système", variants: vs(["Dolce Gusto", 65000], ["Nespresso", 95000]) },
+  { id: "machine-cafe-automatique", category: "electromenager", name: "Machine à café automatique", subtitle: "Broyeur à grains intégré", art: "coffee", colors: [NOIR, INOX], variantLabel: "Gamme", variants: vs(["Standard", 250000], ["Premium", 400000]) },
+  { id: "blender", category: "electromenager", name: "Blender", subtitle: "Jus, smoothies, sauces", art: "blender", colors: [NOIR, ROUGE, INOX], variantLabel: "Puissance", variants: vs(["500 W", 18000], ["1000 W", 28000], ["1500 W", 38000]) },
+  { id: "aspirateur", category: "electromenager", name: "Aspirateur", subtitle: "Puissant et maniable", art: "vacuum", colors: [NOIR, ROUGE], variantLabel: "Type", variants: vs(["Traîneau 1600 W", 45000], ["Sans fil", 90000]) },
+  { id: "cuiseur-riz", category: "electromenager", name: "Cuiseur à riz", subtitle: "Cuisson et maintien au chaud", art: "ricecooker", colors: [BLANC], variantLabel: "Capacité", variants: vs(["1,8 L", 20000], ["2,8 L", 28000]) },
+
+  // ----- Tondeuses à cheveux -----
+  { id: "tondeuse-cheveux-pro", category: "tondeuse", name: "Tondeuse à cheveux professionnelle", subtitle: "Pour barbiers et coiffeurs", art: "clipper", colors: [NOIR, c("Or", "#d4a62a"), c("Argent", "#cfd2d8")], variantLabel: "Type", variants: vs(["Filaire", 25000], ["Sans fil", 35000]) },
+  { id: "tondeuse-cheveux-barbe", category: "tondeuse", name: "Tondeuse barbe et cheveux", subtitle: "Précision, lames inox", art: "clipper", colors: [NOIR, c("Bleu", "#3a6fb5")], variantLabel: "Type", variants: vs(["Standard", 15000], ["Rechargeable", 22000]) },
+  { id: "tondeuse-cheveux-kit", category: "tondeuse", name: "Kit tondeuse complet", subtitle: "Plusieurs sabots et accessoires", art: "clipper", colors: [NOIR], variantLabel: "Kit", variants: vs(["Kit 12 pièces", 28000]) },
+
+  // ----- Informatique -----
+  { id: "pc-portable-bureautique", category: "informatique", name: "PC portable bureautique", subtitle: "Études, bureautique, internet", art: "laptop", colors: [c("Argent", "#cfd2d8"), c("Gris sidéral", "#5a5b60")], variantLabel: "Configuration", variants: vs(["Core i3 · 8 Go · 256 Go", 280000], ["Core i5 · 8 Go · 512 Go", 380000], ["Core i7 · 16 Go · 512 Go", 520000]) },
+  { id: "pc-portable-gaming", category: "informatique", name: "PC portable gaming", subtitle: "Carte graphique dédiée", art: "laptop", colors: [NOIR], variantLabel: "Configuration", variants: vs(["i5 · 16 Go · RTX 3050", 550000], ["i7 · 16 Go · RTX 4060", 850000], ["i9 · 32 Go · RTX 4070", 1300000]) },
+  { id: "imprimante", category: "informatique", name: "Imprimante", subtitle: "Maison et bureau", art: "printer", colors: [NOIR, BLANC], variantLabel: "Type", variants: vs(["Jet d'encre", 55000], ["Laser monochrome", 110000], ["Multifonction", 150000]) },
+  { id: "clavier-souris", category: "informatique", name: "Clavier + souris", subtitle: "Ensemble pour PC", art: "keyboard", colors: [NOIR, BLANC], variantLabel: "Type", variants: vs(["Filaire", 8000], ["Sans fil", 12000], ["Gaming", 25000]) },
+
+  // ----- Énergie & sécurité -----
+  { id: "onduleur-1000va", category: "energie", name: "Onduleur 1000 VA", subtitle: "Protège PC, box et télévision", art: "ups", colors: [NOIR], variantLabel: "Version", variants: vs(["Sans batterie", 85000], ["Avec 1 batterie 100 Ah", 190000]) },
+  { id: "onduleur-2000va", category: "energie", name: "Onduleur 2000 VA", subtitle: "Maison / petit commerce", art: "ups", colors: [NOIR], variantLabel: "Version", variants: vs(["Sans batterie", 150000], ["Avec 2 batteries 100 Ah", 420000]) },
+  { id: "camera-surveillance", category: "energie", name: "Caméra de surveillance", subtitle: "Vision de nuit, application mobile", art: "camera", colors: [BLANC, NOIR], variantLabel: "Type", variants: vs(["Wi-Fi intérieure", 18000], ["Wi-Fi extérieure", 28000], ["Kit 4 caméras", 120000]) },
+];
+
+export const PRODUCTS: Product[] = [...iphones, ...ipads, ...watches, ...chargers, ...accessories, ...consoles, ...maison];
 
 export const CATEGORIES: { id: Category | "all"; label: string; icon: string }[] = [
   { id: "all", label: "Tout", icon: "✦" },
@@ -318,4 +376,10 @@ export const CATEGORIES: { id: Category | "all"; label: string; icon: string }[]
   { id: "chargeur", label: "Chargeurs", icon: "🔌" },
   { id: "accessoire", label: "Accessoires", icon: "🎧" },
   { id: "console", label: "Consoles", icon: "🎮" },
+  { id: "tv", label: "Télévisions", icon: "📺" },
+  { id: "clim", label: "Clim & ventilation", icon: "❄️" },
+  { id: "electromenager", label: "Électroménager", icon: "🏠" },
+  { id: "tondeuse", label: "Tondeuses", icon: "✂️" },
+  { id: "informatique", label: "Informatique", icon: "💻" },
+  { id: "energie", label: "Énergie & sécurité", icon: "🔋" },
 ];

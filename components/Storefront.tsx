@@ -1,4 +1,5 @@
 "use client";
+import RequestForm from "./RequestForm";
 import { useMemo, useState } from "react";
 import { CATEGORIES } from "@/data/products";
 import { useSite } from "./SiteContext";
@@ -76,10 +77,12 @@ export default function Storefront({ images = [] }: { images?: string[] }) {
           </div>
         </div>
 
-        <p className="count">{list.length} produit{list.length > 1 ? "s" : ""}</p>
+        <p className="count">
+          {list.length} produit{list.length > 1 ? "s" : ""} · <a href="#demande" className="count-link">Vous ne trouvez pas ce que vous cherchez ? Décrivez-le-nous</a>
+        </p>
 
         {list.length === 0 ? (
-          <p className="empty">Aucun produit trouvé.</p>
+          <p className="empty">Aucun produit trouvé. <a href="#demande" className="count-link">Décrivez-nous ce que vous cherchez →</a></p>
         ) : (
           <div className="grid">
             {list.map((p, idx) => (
@@ -89,6 +92,17 @@ export default function Storefront({ images = [] }: { images?: string[] }) {
             ))}
           </div>
         )}
+      </section>
+
+      <section id="demande" className="section request">
+        <Reveal className="section-head">
+          <p className="kicker">Sur commande</p>
+          <h2>Vous ne trouvez pas ce que vous cherchez ?</h2>
+          <p className="section-sub">Décrivez-nous le produit et la quantité : nous le cherchons pour vous.</p>
+        </Reveal>
+        <Reveal>
+          <RequestForm />
+        </Reveal>
       </section>
 
       <section id="comment" className="section">

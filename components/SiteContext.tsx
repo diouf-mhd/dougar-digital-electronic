@@ -1,7 +1,8 @@
 "use client";
+import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { PRODUCTS } from "@/data/products";
-import { API } from "@/lib/api";
+import { clearTest, loadOverrides } from "@/lib/backend";
 import { mergeProducts, mergeSite, type SiteConfig } from "@/lib/merge";
 import type { Overrides, Product } from "@/lib/types";
 
@@ -10,6 +11,7 @@ interface Ctx {
   products: Product[];
   overrides: Overrides;
   ready: boolean; // false tant que les prix enregistrés ne sont pas chargés
+  testMode: boolean; // réglages du mode test actifs (serveur sans PHP)
   reload: () => Promise<void>;
 }
 const SiteCtx = createContext<Ctx | null>(null);
@@ -18,21 +20,20 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
   const [overrides, setOverrides] = useState<Overrides>({});
   const [ready, setReady] = useState(false);
 
+  const [testMode, setTestMode] = useState(false);
+  const pathname = usePathname();
+
   const reload = useCallback(async () => {
-    try {
-      const ctrl = new AbortController();
-      const t = setTimeout(() => ctrl.abort(), 4000);
-      const r = await fetch(`${API}/data.php?t=${Date.now()}`, { cache: "no-store", signal: ctrl.signal });
-      clearTimeout(t);
-      if (r.ok) {
-        const j = await r.json();
-        if (j && typeof j === "object") setOverrides(j as Overrides);
-      }
-    } catch {
-      /* pas de backend (ex: test en local) → valeurs par défaut */
-    }
+    const { data, test } = await loadOverrides();
+    setOverrides(data);
+    setTestMode(test);
     setReady(true);
   }, []);
+
+  const resetTest = useCallback(async () => {
+    clearTest();
+    await reload();
+  }, [reload]);
 
   useEffect(() => {
     reload();
@@ -45,8 +46,18 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
     document.title = `${site.name} | ${site.tagline}`;
   }, [site.name, site.tagline]);
 
-  const value = useMemo(() => ({ site, products, overrides, ready, reload }), [site, products, overrides, ready, reload]);
-  return <SiteCtx.Provider value={value}>{children}</SiteCtx.Provider>;
+  const value = useMemo(() => ({ site, products, overrides, ready, testMode, reload }), [site, products, overrides, ready, testMode, reload]);
+  return (
+    <SiteCtx.Provider value={value}>
+      {children}
+      {testMode && !pathname?.startsWith("/admin") && (
+        <div className="test-chip" role="status">
+          <span>🧪 Mode test : vos modifications ne sont visibles que sur cet appareil</span>
+          <button onClick={resetTest}>Réinitialiser</button>
+        </div>
+      )}
+    </SiteCtx.Provider>
+  );
 }
 
 export function useSite() {

@@ -1,4 +1,4 @@
-export type Category = "iphone" | "ipad" | "watch" | "chargeur" | "accessoire" | "console";
+export type Category = "iphone" | "ipad" | "watch" | "chargeur" | "accessoire" | "console" | "tv" | "clim" | "electromenager" | "informatique" | "energie" | "tondeuse";
 
 export type ArtKind =
   | "iphone-cam1" // XR
@@ -23,7 +23,24 @@ export type ArtKind =
   | "console-ps5"
   | "console-ps4"
   | "console-ps3"
-  | "controller";
+  | "controller"
+  | "tv"
+  | "microwave"
+  | "coffee"
+  | "ac"
+  | "clipper"
+  | "ups"
+  | "fridge"
+  | "freezer"
+  | "washer"
+  | "fan"
+  | "blender"
+  | "vacuum"
+  | "ricecooker"
+  | "laptop"
+  | "printer"
+  | "keyboard"
+  | "camera";
 
 export interface ColorOption {
   name: string;

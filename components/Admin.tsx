@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { CATEGORIES, PRODUCTS } from "@/data/products";
 import { API } from "@/lib/api";
+import { clearTest, detectMode, testSession, TEST_PASSWORD, writeTest } from "@/lib/backend";
 import { BASE_SITE } from "@/lib/merge";
 import type { Overrides, ProductOverride, SiteOverride } from "@/lib/types";
 import { formatPrice } from "@/lib/utils";
@@ -26,6 +27,7 @@ const toDraft = (o: Overrides): Draft => ({
 export default function Admin() {
   const { overrides, ready, reload } = useSite();
   const [auth, setAuth] = useState<Auth>("checking");
+  const [mode, setMode] = useState<"php" | "test">("php");
   const [pwd, setPwd] = useState("");
   const [loginErr, setLoginErr] = useState("");
   const [busy, setBusy] = useState(false);
@@ -37,12 +39,12 @@ export default function Admin() {
   const [q, setQ] = useState("");
   const [pct, setPct] = useState("5");
 
-  // session
+  // session : serveur PHP si disponible, sinon mode test (dans le navigateur)
   useEffect(() => {
-    fetch(`${API}/me.php`, { cache: "no-store", credentials: "same-origin" })
-      .then((r) => r.json())
-      .then((j) => setAuth(j.admin ? "in" : "out"))
-      .catch(() => setAuth("out"));
+    detectMode().then((r) => {
+      setMode(r.mode);
+      setAuth(r.admin ? "in" : "out");
+    });
   }, []);
 
   // charge les réglages enregistrés dans le brouillon (tant qu'on n'a rien modifié)
@@ -54,21 +56,31 @@ export default function Admin() {
     e.preventDefault();
     setBusy(true);
     setLoginErr("");
+    if (mode === "test") {
+      if (pwd === TEST_PASSWORD) {
+        testSession.set();
+        setAuth("in");
+        setPwd("");
+      } else setLoginErr(`Mode test : le mot de passe est « ${TEST_PASSWORD} ».`);
+      setBusy(false);
+      return;
+    }
     try {
       const r = await post("login.php", { password: pwd });
       const j = await r.json().catch(() => ({}));
       if (r.ok && j.ok) {
         setAuth("in");
         setPwd("");
-      } else setLoginErr(j.error || "Connexion impossible (le serveur PHP est-il actif ?)");
+      } else setLoginErr(j.error || "Mot de passe incorrect.");
     } catch {
-      setLoginErr("Serveur injoignable. Cette page ne fonctionne qu'une fois le site hébergé avec PHP.");
+      setLoginErr("Serveur injoignable. Réessayez dans un instant.");
     }
     setBusy(false);
   };
 
   const logout = async () => {
-    await post("logout.php").catch(() => {});
+    if (mode === "test") testSession.clear();
+    else await post("logout.php").catch(() => {});
     setAuth("out");
   };
 
@@ -116,10 +128,8 @@ export default function Admin() {
     setMsg({ t: "ok", s: `Hausse de ${n} % appliquée (arrondie à 500 FCFA). Pensez à enregistrer.` });
   };
 
-  const save = async () => {
-    setBusy(true);
-    setMsg(null);
-    // on n'enregistre que ce qui diffère des valeurs par défaut
+  /** ne garde que ce qui diffère des valeurs par défaut */
+  const buildClean = (): { site: SiteOverride; products: Record<string, ProductOverride> } => {
     const products: Record<string, ProductOverride> = {};
     for (const p of PRODUCTS) {
       const o = draft.products[p.id];
@@ -141,14 +151,30 @@ export default function Admin() {
       const base = k === "name" ? BASE_SITE.name : k === "tagline" ? BASE_SITE.tagline : k === "whatsappNumber" ? BASE_SITE.whatsappNumber : BASE_SITE.contact[k as keyof typeof BASE_SITE.contact];
       if (v && v !== base) site[k] = v;
     });
+    return { site, products };
+  };
+
+  const save = async () => {
+    setBusy(true);
+    setMsg(null);
+    const clean = buildClean();
+    if (mode === "test") {
+      writeTest(clean);
+      setDirty(false);
+      await reload();
+      setMsg({ t: "ok", s: "✔ Enregistré en mode test (visible sur cet appareil). Pour le publier : « Exporter »." });
+      setBusy(false);
+      return;
+    }
     try {
-      const r = await post("save.php", { site, products });
+      const r = await post("save.php", clean);
       const j = await r.json().catch(() => ({}));
       if (r.status === 401) {
         setAuth("out");
         setMsg({ t: "err", s: "Session expirée, reconnectez-vous." });
       } else if (r.ok && j.ok) {
         setDirty(false);
+        clearTest();
         await reload();
         setMsg({ t: "ok", s: "✔ Modifications enregistrées. Elles sont déjà visibles sur le site." });
       } else setMsg({ t: "err", s: j.error || "Échec de l'enregistrement." });
@@ -156,6 +182,31 @@ export default function Admin() {
       setMsg({ t: "err", s: "Serveur injoignable." });
     }
     setBusy(false);
+  };
+
+  /** télécharge les réglages (à placer dans public/data.json, ou api/data.json sur un serveur PHP) */
+  const exportJson = () => {
+    const blob = new Blob([JSON.stringify(buildClean(), null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "data.json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  };
+
+  const importJson = async (file?: File) => {
+    if (!file) return;
+    try {
+      const j = JSON.parse(await file.text());
+      if (!j || typeof j !== "object" || Array.isArray(j)) throw new Error();
+      setDraft(toDraft(j as Overrides));
+      setDirty(true);
+      setMsg({ t: "ok", s: "Fichier importé. Cliquez sur « Enregistrer » pour l'appliquer." });
+    } catch {
+      setMsg({ t: "err", s: "Fichier invalide (il doit être un data.json)." });
+    }
   };
 
   // ---------------------------- rendu ----------------------------
@@ -168,6 +219,9 @@ export default function Admin() {
           <div className="adm-logo">🔐</div>
           <h1>Administration</h1>
           <p>Entrez le mot de passe pour gérer la boutique.</p>
+          {mode === "test" && (
+            <p className="adm-test">🧪 <b>Mode test</b> : aucun serveur PHP détecté. Mot de passe de test : <code>{TEST_PASSWORD}</code>. Vos modifications resteront sur cet appareil.</p>
+          )}
           <input type="password" autoFocus placeholder="Mot de passe" value={pwd} onChange={(e) => setPwd(e.target.value)} autoComplete="current-password" />
           {loginErr && <p className="adm-err">{loginErr}</p>}
           <button className="adm-btn primary" disabled={busy || !pwd}>{busy ? "Connexion…" : "Se connecter"}</button>
@@ -191,6 +245,15 @@ export default function Admin() {
         </div>
       </header>
 
+      {mode === "test" ? (
+        <div className="adm-banner">
+          <b>🧪 Mode test</b> — aucun serveur PHP détecté (Vercel, test en local…). Vos modifications s&apos;enregistrent dans <u>ce navigateur seulement</u> pour que vous voyiez comment ça marche.
+          Pour les publier pour tous les visiteurs : <b>Exporter</b>, puis remplacez le fichier <code>public/data.json</code> du site et redéployez.
+          Sur un hébergement PHP (Gouy Host…), l&apos;enregistrement est direct et partagé.
+        </div>
+      ) : (
+        <div className="adm-banner ok">✅ Connecté au serveur : les modifications sont publiques dès l&apos;enregistrement.</div>
+      )}
       <div className="adm-tabs">
         <button className={tab === "products" ? "on" : ""} onClick={() => setTab("products")}>📦 Produits & prix</button>
         <button className={tab === "site" ? "on" : ""} onClick={() => setTab("site")}>⚙️ Infos du site</button>
@@ -273,6 +336,10 @@ export default function Admin() {
       <div className="adm-savebar">
         <span>{dirty ? "● Modifications non enregistrées" : "Tout est enregistré"}</span>
         {msg && <span className={msg.t === "ok" ? "adm-ok" : "adm-err"}>{msg.s}</span>}
+        <button className="adm-btn" onClick={exportJson} title="Télécharger les réglages (data.json)">⬇ Exporter</button>
+        <label className="adm-btn adm-file" title="Charger un data.json">⬆ Importer
+          <input type="file" accept="application/json,.json" onChange={(e) => { importJson(e.target.files?.[0]); e.target.value = ""; }} hidden />
+        </label>
         <button className="adm-btn primary" onClick={save} disabled={busy || !dirty}>{busy ? "Enregistrement…" : "Enregistrer"}</button>
       </div>
     </div>

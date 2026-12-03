@@ -307,3 +307,28 @@ button { cursor: pointer; border: 0; background: none; }
   .btn-cart { padding: 0 6px; font-size: .62rem; }
   .card-actions { gap: 4px; }
 }
+
+/* ---------- Formulaire « produit introuvable » ---------- */
+.count-link { color: var(--gold-dark, #b8861b); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.section-sub { margin-top: .6rem; color: #5c6270; font-size: .9rem; }
+.request .section-head { text-align: center; }
+.req-form { max-width: 640px; margin: 0 auto; background: #fff; border-radius: 18px; padding: 1.4rem; box-shadow: 0 10px 30px rgba(15,20,30,.08); display: grid; gap: 1rem; }
+.req-field { display: grid; gap: 6px; min-width: 0; }
+.req-field > span { font-size: .74rem; font-weight: 700; letter-spacing: .4px; color: #20242c; }
+.req-field input, .req-field textarea { width: 100%; min-width: 0; font: inherit; font-size: .92rem; padding: 12px 14px; border: 1.5px solid #dfe3ea; border-radius: 12px; background: #fafbfd; color: #111; }
+.req-field textarea { resize: vertical; }
+.req-field input:focus, .req-field textarea:focus { outline: none; border-color: var(--gold, #d4a62a); background: #fff; }
+.req-row { display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap; }
+.req-row .grow { flex: 1 1 180px; }
+.req-qty { display: flex; align-items: center; border: 1.5px solid #dfe3ea; border-radius: 12px; background: #fafbfd; overflow: hidden; width: max-content; }
+.req-qty button { width: 42px; height: 44px; font-size: 1.2rem; font-weight: 700; background: transparent; }
+.req-qty button:hover { background: #eef0f5; }
+.req-qty input { width: 56px; text-align: center; border: 0; border-radius: 0; background: transparent; padding: 12px 0; }
+.req-err { color: #c0392b; font-size: .82rem; font-weight: 600; }
+.req-note { font-size: .74rem; color: #6b7280; text-align: center; }
+.req-form .btn-wa.big { width: 100%; justify-content: center; }
+@media (max-width: 820px) { .req-form { padding: 1.1rem; border-radius: 14px; } }
+
+/* ---------- Barre de test (admin en mode test) ---------- */
+.test-chip { position: fixed; left: 12px; bottom: 12px; z-index: 60; background: #1a1d24; color: #fff; border: 1px solid var(--gold, #d4a62a); border-radius: 999px; padding: 8px 14px; font-size: .7rem; display: flex; gap: 10px; align-items: center; box-shadow: 0 8px 24px rgba(0,0,0,.25); max-width: calc(100vw - 90px); }
+.test-chip button { background: var(--gold, #d4a62a); color: #111; border-radius: 999px; padding: 4px 10px; font-weight: 700; font-size: .68rem; }

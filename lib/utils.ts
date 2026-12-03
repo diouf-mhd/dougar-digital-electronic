@@ -28,7 +28,7 @@ export function photoUrl(path?: string): string {
 }
 
 type WaSite = { name: string; whatsappNumber: string };
-const waLink = (number: string, text: string) => `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
+export const waLink = (number: string, text: string) => `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
 
 export function singleOrderLink(
   p: { name: string; color: string; variantLabel: string; variant: string; price: number; photo?: string },
@@ -63,3 +63,15 @@ export function cartOrderLink(lines: CartLine[], site: WaSite) {
 
 export const generalLink = (site: WaSite) =>
   waLink(site.whatsappNumber, `Bonjour 👋, j'ai une question sur vos produits ${site.name}.`);
+
+/** Demande spéciale : le client décrit ce qu'il cherche (produit absent du catalogue) */
+export function requestLink(site: WaSite, d: { name?: string; product: string; qty: number; details?: string }) {
+  const msg =
+    `Bonjour 👋, je ne trouve pas ce que je cherche sur votre site. Voici ma demande :\n\n` +
+    `*Produit recherché :* ${d.product.trim()}\n` +
+    `*Quantité :* ${d.qty}\n` +
+    (d.details?.trim() ? `*Détails (marque, budget, couleur…) :* ${d.details.trim()}\n` : "") +
+    (d.name?.trim() ? `*Nom :* ${d.name.trim()}\n` : "") +
+    `\nPouvez-vous me dire si c'est disponible et à quel prix ? Merci.`;
+  return waLink(site.whatsappNumber, msg);
+}
