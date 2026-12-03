@@ -32,7 +32,7 @@ button { cursor: pointer; border: 0; background: none; }
 .logo-img { height: 46px; width: 46px; object-fit: contain; flex: none; border-radius: 50%; }
 .logo-mark { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; font: 700 1.5rem var(--serif); background: linear-gradient(135deg, var(--gold), #f3dc86); color: #111; }
 .logo-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.1; text-transform: uppercase; }
-.logo-main { font: 700 1.15rem/1.1 var(--serif); letter-spacing: 1.5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.logo-main { font: 700 1.15rem/1.1 var(--serif); letter-spacing: 1.5px; display: -webkit-box; line-clamp: 2; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .logo-sub { font: 600 .62rem var(--sans); letter-spacing: 2px; color: var(--gold); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nav { display: flex; gap: .25rem; }
 .nav a { color: #c9cbd2; text-decoration: none; font-size: .68rem; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; padding: 8px 12px; border-bottom: 2px solid transparent; }
@@ -274,7 +274,7 @@ button { cursor: pointer; border: 0; background: none; }
   .navbar-inner { gap: .5rem; }
   .logo { flex: 1 1 0; gap: .5rem; }
   .logo-img { height: 42px; width: 42px; }
-  .logo-main { font-size: .74rem; letter-spacing: .5px; -webkit-line-clamp: 2; }
+  .logo-main { font-size: .74rem; letter-spacing: .5px; line-clamp: 2; -webkit-line-clamp: 2; }
   .logo-sub { display: block; font-size: .5rem; letter-spacing: 1px; margin-top: 2px; }
 }
 @media (max-width: 400px) {

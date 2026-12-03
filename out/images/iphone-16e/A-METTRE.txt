@@ -1,0 +1,7 @@
+iPhone 16e
+Collez ici une photo par couleur (.png ou .jpg), nommées exactement :
+
+  noir.png   (Noir)
+  blanc.png   (Blanc)
+
+(Ce fichier peut être supprimé.)

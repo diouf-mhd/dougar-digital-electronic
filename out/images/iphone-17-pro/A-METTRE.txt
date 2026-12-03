@@ -1,0 +1,8 @@
+iPhone 17 Pro
+Collez ici une photo par couleur (.png ou .jpg), nommées exactement :
+
+  bleu-intense.png   (Bleu intense)
+  orange-cosmique.png   (Orange cosmique)
+  argent.png   (Argent)
+
+(Ce fichier peut être supprimé.)

@@ -1,0 +1,11 @@
+iPhone 13
+Collez ici une photo par couleur (.png ou .jpg), nommées exactement :
+
+  minuit.png   (Minuit)
+  lumiere-stellaire.png   (Lumière stellaire)
+  bleu.png   (Bleu)
+  rose.png   (Rose)
+  rouge.png   (Rouge)
+  vert.png   (Vert)
+
+(Ce fichier peut être supprimé.)

@@ -1,0 +1,7 @@
+iPad Pro 13" M5
+Collez ici une photo par couleur (.png ou .jpg), nommées exactement :
+
+  noir-sideral.png   (Noir sidéral)
+  argent.png   (Argent)
+
+(Ce fichier peut être supprimé.)

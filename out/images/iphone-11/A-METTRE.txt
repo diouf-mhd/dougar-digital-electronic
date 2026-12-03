@@ -1,0 +1,11 @@
+iPhone 11
+Collez ici une photo par couleur (.png ou .jpg), nommées exactement :
+
+  noir.png   (Noir)
+  vert.png   (Vert)
+  jaune.png   (Jaune)
+  mauve.png   (Mauve)
+  rouge.png   (Rouge)
+  blanc.png   (Blanc)
+
+(Ce fichier peut être supprimé.)

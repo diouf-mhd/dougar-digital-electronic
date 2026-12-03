@@ -1,0 +1,9 @@
+iPhone 14 Pro
+Collez ici une photo par couleur (.png ou .jpg), nommées exactement :
+
+  noir-sideral.png   (Noir sidéral)
+  argent.png   (Argent)
+  or.png   (Or)
+  violet-intense.png   (Violet intense)
+
+(Ce fichier peut être supprimé.)

@@ -1,0 +1,9 @@
+iPad 11" (A16)
+Collez ici une photo par couleur (.png ou .jpg), nommées exactement :
+
+  bleu.png   (Bleu)
+  rose.png   (Rose)
+  jaune.png   (Jaune)
+  argent.png   (Argent)
+
+(Ce fichier peut être supprimé.)

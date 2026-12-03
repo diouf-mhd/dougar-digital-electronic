@@ -1,0 +1,10 @@
+iPhone 16
+Collez ici une photo par couleur (.png ou .jpg), nommées exactement :
+
+  noir.png   (Noir)
+  blanc.png   (Blanc)
+  rose.png   (Rose)
+  sarcelle.png   (Sarcelle)
+  outremer.png   (Outremer)
+
+(Ce fichier peut être supprimé.)

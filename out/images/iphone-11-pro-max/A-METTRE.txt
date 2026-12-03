@@ -1,0 +1,9 @@
+iPhone 11 Pro Max
+Collez ici une photo par couleur (.png ou .jpg), nommées exactement :
+
+  gris-sideral.png   (Gris sidéral)
+  argent.png   (Argent)
+  or.png   (Or)
+  vert-nuit.png   (Vert nuit)
+
+(Ce fichier peut être supprimé.)

@@ -1,0 +1,9 @@
+iPhone 18 Pro Max
+Collez ici une photo par couleur (.png ou .jpg), nommées exactement :
+
+  noir.png   (Noir)
+  argent.png   (Argent)
+  glacier.png   (Glacier)
+  bordeaux.png   (Bordeaux)
+
+(Ce fichier peut être supprimé.)

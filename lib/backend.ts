@@ -73,7 +73,7 @@ export async function loadOverrides(): Promise<{ data: Overrides; test: boolean 
 
 /** Envoie une photo au serveur PHP (dossier api/uploads) et renvoie son adresse. */
 export async function uploadImage(dataUrl: string): Promise<string> {
-  const { dataUrlToBlob } = await import("./image");
+  const { dataUrlToBlob } = await import("./images");
   const fd = new FormData();
   fd.append("file", dataUrlToBlob(dataUrl), "photo.jpg");
   const r = await fetch(`${API}/upload.php`, { method: "POST", headers: { "X-Admin": "1" }, body: fd, credentials: "same-origin" });

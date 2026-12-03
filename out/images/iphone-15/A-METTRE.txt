@@ -1,0 +1,10 @@
+iPhone 15
+Collez ici une photo par couleur (.png ou .jpg), nommées exactement :
+
+  noir.png   (Noir)
+  bleu.png   (Bleu)
+  vert.png   (Vert)
+  jaune.png   (Jaune)
+  rose.png   (Rose)
+
+(Ce fichier peut être supprimé.)

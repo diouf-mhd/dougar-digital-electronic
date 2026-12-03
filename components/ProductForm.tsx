@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import { uploadImage } from "@/lib/backend";
-import { fileToJpegDataUrl } from "@/lib/image";
+import { fileToJpegDataUrl } from "@/lib/images";
 import { slug } from "@/lib/photo";
 import type { CategoryDef, CustomProduct } from "@/lib/types";
 
