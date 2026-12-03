@@ -22,7 +22,7 @@ export function isLight(hex: string): boolean {
 
 /** Lien complet vers la photo (https://ton-site.com/images/...) ; vide si pas de photo */
 export function photoUrl(path?: string): string {
-  if (!path) return "";
+  if (!path || path.startsWith("data:")) return ""; // les photos intégrées (mode test) sont trop longues pour un lien
   const origin = typeof window !== "undefined" ? window.location.origin : "";
   return origin + encodeURI(path);
 }

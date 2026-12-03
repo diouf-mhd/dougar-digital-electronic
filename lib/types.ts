@@ -40,7 +40,8 @@ export type ArtKind =
   | "laptop"
   | "printer"
   | "keyboard"
-  | "camera";
+  | "camera"
+  | "box";
 
 export interface ColorOption {
   name: string;
@@ -54,7 +55,7 @@ export interface Variant {
 
 export interface Product {
   id: string;
-  category: Category;
+  category: Category | string; // catégories de base ou créées depuis l'admin
   name: string;
   subtitle?: string;
   year?: number;
@@ -68,6 +69,10 @@ export interface Product {
   soldOut?: boolean;
   /** Image optionnelle (ex: "/images/iphone-15.jpg" placée dans /public). Sinon illustration automatique. */
   image?: string;
+  /** Photos ajoutées depuis l'admin : nom de couleur -> adresse de l'image */
+  photos?: Record<string, string>;
+  /** Produit créé depuis l'admin */
+  custom?: boolean;
 }
 
 export interface CartLine {
@@ -99,7 +104,28 @@ export interface SiteOverride {
   location?: string;
   hours?: string;
 }
+/** Produit créé depuis la page admin */
+export interface CustomProduct {
+  id: string;
+  category: string;
+  name: string;
+  subtitle?: string;
+  badge?: string;
+  colors: { name: string; hex: string; photo?: string }[];
+  variantLabel: string;
+  variants: Variant[];
+  hidden?: boolean;
+  soldOut?: boolean;
+}
+/** Catégorie créée depuis l'admin */
+export interface CategoryDef {
+  id: string;
+  label: string;
+  icon: string;
+}
 export interface Overrides {
   site?: SiteOverride;
   products?: Record<string, ProductOverride>;
+  custom?: CustomProduct[];
+  categories?: CategoryDef[];
 }

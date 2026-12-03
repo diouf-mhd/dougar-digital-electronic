@@ -37,8 +37,9 @@ export function readTest(): Overrides | null {
     return null;
   }
 }
-export function writeTest(o: Overrides) {
-  try { localStorage.setItem(TEST_KEY, JSON.stringify(o)); } catch { /* navigateur privé */ }
+/** false si le navigateur refuse (mémoire pleine, navigation privée) */
+export function writeTest(o: Overrides): boolean {
+  try { localStorage.setItem(TEST_KEY, JSON.stringify(o)); return true; } catch { return false; }
 }
 export function clearTest() {
   try { localStorage.removeItem(TEST_KEY); } catch { /* ignore */ }
@@ -68,4 +69,16 @@ export async function loadOverrides(): Promise<{ data: Overrides; test: boolean 
   if (t) return { data: t, test: true };
   const b = await getJson(`/data.json?t=${Date.now()}`);
   return { data: isObj(b) ? b : {}, test: false };
+}
+
+/** Envoie une photo au serveur PHP (dossier api/uploads) et renvoie son adresse. */
+export async function uploadImage(dataUrl: string): Promise<string> {
+  const { dataUrlToBlob } = await import("./image");
+  const fd = new FormData();
+  fd.append("file", dataUrlToBlob(dataUrl), "photo.jpg");
+  const r = await fetch(`${API}/upload.php`, { method: "POST", headers: { "X-Admin": "1" }, body: fd, credentials: "same-origin" });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401) throw new Error("Session expirée, reconnectez-vous.");
+  if (!r.ok || !j.ok || !j.url) throw new Error(j.error || "Envoi de la photo impossible.");
+  return j.url as string;
 }

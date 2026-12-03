@@ -1,15 +1,16 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { CATEGORIES, PRODUCTS } from "@/data/products";
+import { PRODUCTS } from "@/data/products";
 import { API } from "@/lib/api";
 import { clearTest, detectMode, testSession, TEST_PASSWORD, writeTest } from "@/lib/backend";
 import { BASE_SITE } from "@/lib/merge";
-import type { Overrides, ProductOverride, SiteOverride } from "@/lib/types";
+import type { CategoryDef, CustomProduct, Overrides, ProductOverride, SiteOverride } from "@/lib/types";
 import { formatPrice } from "@/lib/utils";
+import ProductForm from "./ProductForm";
 import { useSite } from "./SiteContext";
 
 type Auth = "checking" | "out" | "in";
-type Draft = { site: SiteOverride; products: Record<string, ProductOverride> };
+type Draft = { site: SiteOverride; products: Record<string, ProductOverride>; custom: CustomProduct[]; categories: CategoryDef[] };
 
 const post = (file: string, body?: unknown) =>
   fetch(`${API}/${file}`, {
@@ -22,19 +23,27 @@ const post = (file: string, body?: unknown) =>
 const toDraft = (o: Overrides): Draft => ({
   site: { ...(o.site ?? {}) },
   products: JSON.parse(JSON.stringify(o.products ?? {})),
+  custom: JSON.parse(JSON.stringify(o.custom ?? [])),
+  categories: JSON.parse(JSON.stringify(o.categories ?? [])),
 });
 
 export default function Admin() {
-  const { overrides, ready, reload } = useSite();
+  const { overrides, ready, reload, categories: siteCategories } = useSite();
   const [auth, setAuth] = useState<Auth>("checking");
   const [mode, setMode] = useState<"php" | "test">("php");
   const [pwd, setPwd] = useState("");
   const [loginErr, setLoginErr] = useState("");
   const [busy, setBusy] = useState(false);
-  const [draft, setDraft] = useState<Draft>({ site: {}, products: {} });
+  const [draft, setDraft] = useState<Draft>({ site: {}, products: {}, custom: [], categories: [] });
+  const [editing, setEditing] = useState<CustomProduct | "new" | null>(null);
   const [dirty, setDirty] = useState(false);
   const [msg, setMsg] = useState<{ t: "ok" | "err"; s: string } | null>(null);
   const [tab, setTab] = useState<"products" | "site">("products");
+  // catégories de base + catégories créées (même celles pas encore enregistrées)
+  const categories = useMemo(() => {
+    const extra = draft.categories.filter((c) => !siteCategories.some((b) => b.id === c.id));
+    return [...siteCategories, ...extra];
+  }, [siteCategories, draft.categories]);
   const [cat, setCat] = useState("all");
   const [q, setQ] = useState("");
   const [pct, setPct] = useState("5");
@@ -99,6 +108,11 @@ export default function Admin() {
     setDirty(true);
   };
 
+  const customFiltered = useMemo(
+    () => draft.custom.filter((p) => (cat === "all" || p.category === cat) && p.name.toLowerCase().includes(q.trim().toLowerCase())),
+    [draft.custom, cat, q]
+  );
+
   const filtered = useMemo(
     () =>
       PRODUCTS.filter(
@@ -106,6 +120,32 @@ export default function Admin() {
       ),
     [cat, q]
   );
+
+  const saveCustom = (p: CustomProduct, newCat?: CategoryDef) => {
+    setDraft((d) => {
+      const exists = d.custom.some((x) => x.id === p.id);
+      return {
+        ...d,
+        custom: exists ? d.custom.map((x) => (x.id === p.id ? p : x)) : [p, ...d.custom],
+        categories: newCat && !d.categories.some((c) => c.id === newCat.id) ? [...d.categories, newCat] : d.categories,
+      };
+    });
+    setDirty(true);
+    setEditing(null);
+    setTab("products");
+    setCat("all");
+    setQ("");
+    setMsg({ t: "ok", s: `« ${p.name} » prêt. Cliquez sur « Enregistrer » pour le publier.` });
+  };
+  const patchCustom = (id: string, v: Partial<CustomProduct>) => {
+    setDraft((d) => ({ ...d, custom: d.custom.map((x) => (x.id === id ? { ...x, ...v } : x)) }));
+    setDirty(true);
+  };
+  const removeCustom = (p: CustomProduct) => {
+    if (!confirm(`Supprimer « ${p.name} » ?`)) return;
+    setDraft((d) => ({ ...d, custom: d.custom.filter((x) => x.id !== p.id) }));
+    setDirty(true);
+  };
 
   const applyPct = () => {
     const n = parseFloat(pct.replace(",", "."));
@@ -129,7 +169,7 @@ export default function Admin() {
   };
 
   /** ne garde que ce qui diffère des valeurs par défaut */
-  const buildClean = (): { site: SiteOverride; products: Record<string, ProductOverride> } => {
+  const buildClean = (): Overrides => {
     const products: Record<string, ProductOverride> = {};
     for (const p of PRODUCTS) {
       const o = draft.products[p.id];
@@ -151,7 +191,7 @@ export default function Admin() {
       const base = k === "name" ? BASE_SITE.name : k === "tagline" ? BASE_SITE.tagline : k === "whatsappNumber" ? BASE_SITE.whatsappNumber : BASE_SITE.contact[k as keyof typeof BASE_SITE.contact];
       if (v && v !== base) site[k] = v;
     });
-    return { site, products };
+    return { site, products, custom: draft.custom, categories: draft.categories.filter((c) => draft.custom.some((p) => p.category === c.id)) };
   };
 
   const save = async () => {
@@ -159,7 +199,11 @@ export default function Admin() {
     setMsg(null);
     const clean = buildClean();
     if (mode === "test") {
-      writeTest(clean);
+      if (!writeTest(clean)) {
+        setMsg({ t: "err", s: "Mémoire du navigateur pleine (trop de photos). Utilisez « Exporter » ou retirez des photos." });
+        setBusy(false);
+        return;
+      }
       setDirty(false);
       await reload();
       setMsg({ t: "ok", s: "✔ Enregistré en mode test (visible sur cet appareil). Pour le publier : « Exporter »." });
@@ -257,9 +301,24 @@ export default function Admin() {
       <div className="adm-tabs">
         <button className={tab === "products" ? "on" : ""} onClick={() => setTab("products")}>📦 Produits & prix</button>
         <button className={tab === "site" ? "on" : ""} onClick={() => setTab("site")}>⚙️ Infos du site</button>
+        <button className="add" onClick={() => setEditing("new")}>＋ Ajouter un produit</button>
       </div>
 
-      {tab === "site" && (
+      {editing && (
+        <section className="adm-panel">
+          <ProductForm
+            key={editing === "new" ? "new" : editing.id}
+            initial={editing === "new" ? undefined : editing}
+            categories={categories}
+            existingIds={[...PRODUCTS.map((p) => p.id), ...draft.custom.map((p) => p.id)]}
+            mode={mode}
+            onSave={saveCustom}
+            onCancel={() => setEditing(null)}
+          />
+        </section>
+      )}
+
+      {!editing && tab === "site" && (
         <section className="adm-panel">
           <h2>Informations du site</h2>
           <p className="adm-hint">Ces informations remplacent celles par défaut. Laissez vide pour garder la valeur d'origine.</p>
@@ -277,11 +336,11 @@ export default function Admin() {
         </section>
       )}
 
-      {tab === "products" && (
+      {!editing && tab === "products" && (
         <section className="adm-panel">
           <div className="adm-tools">
             <div className="adm-chips">
-              {CATEGORIES.map((c) => (
+              {categories.map((c) => (
                 <button key={c.id} className={cat === c.id ? "on" : ""} onClick={() => setCat(c.id)}>{c.label}</button>
               ))}
             </div>
@@ -295,6 +354,34 @@ export default function Admin() {
           </div>
           <p className="adm-hint">{filtered.length} produit(s). Cochez « Masqué » pour retirer un produit du site, « Épuisé » pour l'afficher comme indisponible.</p>
 
+          {customFiltered.length > 0 && (
+            <>
+              <h3 className="adm-sub">Produits que vous avez ajoutés ({customFiltered.length})</h3>
+              <div className="adm-list">
+                {customFiltered.map((p) => (
+                  <article key={p.id} className={`adm-item custom ${p.hidden ? "is-hidden" : ""}`}>
+                    <div className="adm-cthumb">
+                      {p.colors.find((c) => c.photo)?.photo ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={p.colors.find((c) => c.photo)?.photo} alt="" /> : <span>📦</span>}
+                    </div>
+                    <div className="adm-cinfo">
+                      <strong>{p.name}</strong>
+                      <span className="adm-cat">{categories.find((c) => c.id === p.category)?.label ?? p.category}</span>
+                      <small>{p.variants.map((v) => `${v.label} : ${formatPrice(v.price)}`).join(" · ")}</small>
+                      <div className="adm-flags">
+                        <label><input type="checkbox" checked={!!p.hidden} onChange={(e) => patchCustom(p.id, { hidden: e.target.checked })} /> Masqué</label>
+                        <label><input type="checkbox" checked={!!p.soldOut} onChange={(e) => patchCustom(p.id, { soldOut: e.target.checked })} /> Épuisé</label>
+                      </div>
+                    </div>
+                    <div className="adm-cact">
+                      <button className="adm-btn" onClick={() => setEditing(p)}>✏️ Modifier</button>
+                      <button className="adm-btn danger" onClick={() => removeCustom(p)}>🗑 Supprimer</button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+              <h3 className="adm-sub">Produits de base</h3>
+            </>
+          )}
           <div className="adm-list">
             {filtered.map((p) => {
               const o = getP(p.id);

@@ -1,7 +1,6 @@
 "use client";
 import RequestForm from "./RequestForm";
 import { useMemo, useState } from "react";
-import { CATEGORIES } from "@/data/products";
 import { useSite } from "./SiteContext";
 import Hero from "./Hero";
 import ProductCard from "./ProductCard";
@@ -21,7 +20,7 @@ const STEPS = [
 ];
 
 export default function Storefront({ images = [] }: { images?: string[] }) {
-  const { products } = useSite();
+  const { products, categories } = useSite();
   const [cat, setCat] = useState<string>("all");
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<"default" | "asc" | "desc">("default");
@@ -61,7 +60,7 @@ export default function Storefront({ images = [] }: { images?: string[] }) {
 
         <div className="toolbar">
           <div className="tabs" role="tablist">
-            {CATEGORIES.map((c) => (
+            {categories.map((c) => (
               <button key={c.id} role="tab" aria-selected={cat === c.id} className={`tab ${cat === c.id ? "on" : ""}`} onClick={() => setCat(c.id)}>
                 <span>{c.icon}</span> {c.label}
               </button>

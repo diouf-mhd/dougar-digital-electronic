@@ -491,6 +491,16 @@ export default function DeviceArt({ kind, color, className, uid = "d" }: Props) 
           <circle cx={100} cy={48} r={3} fill="#e0402f" />
         </>
       );
+    case "box":
+      return wrap(
+        <>
+          <ellipse cx={100} cy={166} rx={60} ry={8} fill="#1d1f24" opacity={0.25} />
+          <rect x={46} y={74} width={108} height={86} rx={8} fill={base} stroke={edge} filter={`url(#${id}-sh)`} />
+          <rect x={40} y={58} width={120} height={26} rx={6} fill={hi} stroke={edge} />
+          <rect x={92} y={58} width={16} height={102} fill={lo} opacity={0.55} />
+          <path d="M100 58 Q80 28 66 44 Q60 58 100 58 Z M100 58 Q120 28 134 44 Q140 58 100 58 Z" fill={hi} stroke={edge} />
+        </>
+      );
     default:
       return wrap(<rect x={50} y={50} width={100} height={100} rx={20} fill={base} />);
   }

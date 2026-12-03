@@ -25,9 +25,9 @@ function require_admin(): void {
     if (empty($_SESSION['admin'])) out(['ok' => false, 'error' => 'Non connecté'], 401);
 }
 
-function body_json(): array {
+function body_json(int $max = 400000): array {
     $raw = file_get_contents('php://input');
-    if (strlen($raw) > 400000) out(['ok' => false, 'error' => 'Données trop volumineuses'], 413);
+    if (strlen($raw) > $max) out(['ok' => false, 'error' => 'Données trop volumineuses'], 413);
     $d = json_decode($raw, true);
     return is_array($d) ? $d : [];
 }
