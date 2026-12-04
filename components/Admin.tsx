@@ -66,7 +66,6 @@ export default function Admin() {
     setBusy(true);
     setLoginErr("");
     if (!online) {
-      setLoginErr("Serveur PHP introuvable : l'administration fonctionne uniquement sur l'hébergement.");
       setBusy(false);
       return;
     }
@@ -248,7 +247,7 @@ export default function Admin() {
           {!online && <p className="adm-err">Serveur PHP introuvable. L&apos;administration fonctionne uniquement sur l&apos;hébergement (Gouy Host).</p>}
           <input type="password" autoFocus placeholder="Mot de passe" value={pwd} onChange={(e) => setPwd(e.target.value)} autoComplete="current-password" />
           {loginErr && <p className="adm-err">{loginErr}</p>}
-          <button className="adm-btn primary" disabled={busy || !pwd}>{busy ? "Connexion…" : "Se connecter"}</button>
+          <button className="adm-btn primary" disabled={busy || !pwd || !online}>{busy ? "Connexion…" : "Se connecter"}</button>
           <a href="/" className="adm-link">← Retour au site</a>
         </form>
       </div>
