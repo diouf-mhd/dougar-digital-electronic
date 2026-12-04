@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { PRODUCTS } from "@/data/products";
 import { API } from "@/lib/api";
-import { clearTest, detectMode, testSession, TEST_PASSWORD, writeTest } from "@/lib/backend";
+import { detectServer } from "@/lib/backend";
 import { BASE_SITE } from "@/lib/merge";
 import type { CategoryDef, CustomProduct, Overrides, ProductOverride, SiteOverride } from "@/lib/types";
 import { formatPrice } from "@/lib/utils";
@@ -30,7 +30,7 @@ const toDraft = (o: Overrides): Draft => ({
 export default function Admin() {
   const { overrides, ready, reload, categories: siteCategories } = useSite();
   const [auth, setAuth] = useState<Auth>("checking");
-  const [mode, setMode] = useState<"php" | "test">("php");
+  const [online, setOnline] = useState(true);
   const [pwd, setPwd] = useState("");
   const [loginErr, setLoginErr] = useState("");
   const [busy, setBusy] = useState(false);
@@ -48,10 +48,10 @@ export default function Admin() {
   const [q, setQ] = useState("");
   const [pct, setPct] = useState("5");
 
-  // session : serveur PHP si disponible, sinon mode test (dans le navigateur)
+  // session : serveur PHP
   useEffect(() => {
-    detectMode().then((r) => {
-      setMode(r.mode);
+    detectServer().then((r) => {
+      setOnline(r.online);
       setAuth(r.admin ? "in" : "out");
     });
   }, []);
@@ -65,12 +65,8 @@ export default function Admin() {
     e.preventDefault();
     setBusy(true);
     setLoginErr("");
-    if (mode === "test") {
-      if (pwd === TEST_PASSWORD) {
-        testSession.set();
-        setAuth("in");
-        setPwd("");
-      } else setLoginErr(`Mode test : le mot de passe est « ${TEST_PASSWORD} ».`);
+    if (!online) {
+      setLoginErr("Serveur PHP introuvable : l'administration fonctionne uniquement sur l'hébergement.");
       setBusy(false);
       return;
     }
@@ -88,8 +84,7 @@ export default function Admin() {
   };
 
   const logout = async () => {
-    if (mode === "test") testSession.clear();
-    else await post("logout.php").catch(() => {});
+    await post("logout.php").catch(() => {});
     setAuth("out");
   };
 
@@ -198,18 +193,6 @@ export default function Admin() {
     setBusy(true);
     setMsg(null);
     const clean = buildClean();
-    if (mode === "test") {
-      if (!writeTest(clean)) {
-        setMsg({ t: "err", s: "Mémoire du navigateur pleine (trop de photos). Utilisez « Exporter » ou retirez des photos." });
-        setBusy(false);
-        return;
-      }
-      setDirty(false);
-      await reload();
-      setMsg({ t: "ok", s: "✔ Enregistré en mode test (visible sur cet appareil). Pour le publier : « Exporter »." });
-      setBusy(false);
-      return;
-    }
     try {
       const r = await post("save.php", clean);
       const j = await r.json().catch(() => ({}));
@@ -218,7 +201,6 @@ export default function Admin() {
         setMsg({ t: "err", s: "Session expirée, reconnectez-vous." });
       } else if (r.ok && j.ok) {
         setDirty(false);
-        clearTest();
         await reload();
         setMsg({ t: "ok", s: "✔ Modifications enregistrées. Elles sont déjà visibles sur le site." });
       } else setMsg({ t: "err", s: j.error || "Échec de l'enregistrement." });
@@ -228,7 +210,7 @@ export default function Admin() {
     setBusy(false);
   };
 
-  /** télécharge les réglages (à placer dans public/data.json, ou api/data.json sur un serveur PHP) */
+  /** télécharge les réglages (sauvegarde) */
   const exportJson = () => {
     const blob = new Blob([JSON.stringify(buildClean(), null, 2)], { type: "application/json" });
     const a = document.createElement("a");
@@ -263,9 +245,7 @@ export default function Admin() {
           <div className="adm-logo">🔐</div>
           <h1>Administration</h1>
           <p>Entrez le mot de passe pour gérer la boutique.</p>
-          {mode === "test" && (
-            <p className="adm-test">🧪 <b>Mode test</b> : aucun serveur PHP détecté. Mot de passe de test : <code>{TEST_PASSWORD}</code>. Vos modifications resteront sur cet appareil.</p>
-          )}
+          {!online && <p className="adm-err">Serveur PHP introuvable. L&apos;administration fonctionne uniquement sur l&apos;hébergement (Gouy Host).</p>}
           <input type="password" autoFocus placeholder="Mot de passe" value={pwd} onChange={(e) => setPwd(e.target.value)} autoComplete="current-password" />
           {loginErr && <p className="adm-err">{loginErr}</p>}
           <button className="adm-btn primary" disabled={busy || !pwd}>{busy ? "Connexion…" : "Se connecter"}</button>
@@ -289,15 +269,7 @@ export default function Admin() {
         </div>
       </header>
 
-      {mode === "test" ? (
-        <div className="adm-banner">
-          <b>🧪 Mode test</b> — aucun serveur PHP détecté (Vercel, test en local…). Vos modifications s&apos;enregistrent dans <u>ce navigateur seulement</u> pour que vous voyiez comment ça marche.
-          Pour les publier pour tous les visiteurs : <b>Exporter</b>, puis remplacez le fichier <code>public/data.json</code> du site et redéployez.
-          Sur un hébergement PHP (Gouy Host…), l&apos;enregistrement est direct et partagé.
-        </div>
-      ) : (
         <div className="adm-banner ok">✅ Connecté au serveur : les modifications sont publiques dès l&apos;enregistrement.</div>
-      )}
       <div className="adm-tabs">
         <button className={tab === "products" ? "on" : ""} onClick={() => setTab("products")}>📦 Produits & prix</button>
         <button className={tab === "site" ? "on" : ""} onClick={() => setTab("site")}>⚙️ Infos du site</button>
@@ -311,7 +283,7 @@ export default function Admin() {
             initial={editing === "new" ? undefined : editing}
             categories={categories}
             existingIds={[...PRODUCTS.map((p) => p.id), ...draft.custom.map((p) => p.id)]}
-            mode={mode}
+            mode="php"
             onSave={saveCustom}
             onCancel={() => setEditing(null)}
           />
