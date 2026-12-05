@@ -2,8 +2,7 @@ import { API } from "./api";
 import type { Overrides } from "./types";
 
 /**
- * Stockage des prix / réglages : serveur PHP uniquement (Gouy Host, cPanel…).
- * Tout est enregistré sur le serveur (api/data.json, api/uploads/) et visible par tous les visiteurs.
+ * The selected API backend stores overrides for the public site and the admin.
  */
 export const isObj = (j: unknown): j is Overrides => !!j && typeof j === "object" && !Array.isArray(j);
 
@@ -20,14 +19,14 @@ export async function getJson(url: string, ms = 4000): Promise<unknown | null> {
   }
 }
 
-/** Le serveur PHP répond-il ? Et la session admin est-elle ouverte ? */
+/** L'API d'administration répond-elle ? La session est-elle ouverte ? */
 export async function detectServer(): Promise<{ online: boolean; admin: boolean }> {
   const j = (await getJson(`${API}/me.php`)) as { admin?: unknown } | null;
   if (j && typeof j === "object" && typeof j.admin === "boolean") return { online: true, admin: j.admin };
   return { online: false, admin: false };
 }
 
-/** Données publiques : serveur PHP, sinon fichier statique /data.json. */
+/** Données publiques : backend, sinon fichier statique /data.json. */
 export async function loadOverrides(): Promise<{ data: Overrides }> {
   const a = await getJson(`${API}/data.php?t=${Date.now()}`);
   if (isObj(a)) return { data: a };
@@ -35,7 +34,7 @@ export async function loadOverrides(): Promise<{ data: Overrides }> {
   return { data: isObj(b) ? b : {} };
 }
 
-/** Envoie une photo au serveur PHP (dossier api/uploads) et renvoie son adresse. */
+/** Envoie une photo au backend et renvoie son adresse publique. */
 export async function uploadImage(dataUrl: string): Promise<string> {
   const { dataUrlToBlob } = await import("./images");
   const fd = new FormData();

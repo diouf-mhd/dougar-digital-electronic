@@ -48,7 +48,7 @@ export default function Admin() {
   const [q, setQ] = useState("");
   const [pct, setPct] = useState("5");
 
-  // session : serveur PHP
+  // session : backend de l'hébergement courant
   useEffect(() => {
     detectServer().then((r) => {
       setOnline(r.online);
@@ -244,7 +244,7 @@ export default function Admin() {
           <div className="adm-logo">🔐</div>
           <h1>Administration</h1>
           <p>Entrez le mot de passe pour gérer la boutique.</p>
-          {!online && <p className="adm-err">Serveur PHP introuvable. L&apos;administration fonctionne uniquement sur l&apos;hébergement (Gouy Host).</p>}
+          {!online && <p className="adm-err">Serveur de l&apos;administration injoignable. Vérifiez votre connexion ou réessayez dans un instant.</p>}
           <input type="password" autoFocus placeholder="Mot de passe" value={pwd} onChange={(e) => setPwd(e.target.value)} autoComplete="current-password" />
           {loginErr && <p className="adm-err">{loginErr}</p>}
           <button className="adm-btn primary" disabled={busy || !pwd || !online}>{busy ? "Connexion…" : "Se connecter"}</button>

@@ -1,28 +1,40 @@
-# Khalifa — boutique Apple (Next.js + admin PHP)
+# Khalifa — boutique Apple
 
-## 1. Travailler sur le projet
-    npm install
-    npm run dev          # http://localhost:3000  (l'admin ne marche pas en local sans PHP, c'est normal)
+Le projet prend en charge deux déploiements :
 
-## 2. Mettre vos photos
-Dans `public/images/` il y a un dossier par produit (ex : `iphone-18-pro-max/`).
-Chaque dossier contient un fichier `A-METTRE.txt` qui liste les noms exacts des photos (une par couleur).
-Photos du haut de page : `public/images/hero/slide-1.jpg` … `slide-6.jpg`.
-Pour tout mettre au même format (800x1000, fond blanc) :  `npm run images`
+- **Vercel** : application Next.js et API Node, avec persistance Vercel Blob.
+- **Gouyhost / hébergement PHP** : export statique du site et API PHP.
 
-## 3. Générer le site à héberger
-    npm run build
-Le dossier `out/` contient le site complet (y compris `out/api/` pour l'admin).
-Envoyez **le contenu** de `out/` dans `htdocs` (ou `public_html`) de votre hébergement (PHP requis).
+## Développement local
 
-## 4. Page administrateur
-Adresse : `https://votre-site.com/admin/`
-Mot de passe : défini dans `public/api/config.php` (`ADMIN_PASSWORD`) — pensez à le changer.
-Vous pouvez : changer les prix (un par un ou +/- X % d'un coup), masquer un produit, le marquer « Épuisé »,
-mettre une étiquette (Promo…), renommer un produit, et modifier nom du site, numéro WhatsApp, contacts.
-Les modifications sont enregistrées dans `api/data.json` sur le serveur.
+```powershell
+npm install
+Copy-Item .env.example .env.local
+npm run dev
+```
 
-Important :
-- Le dossier `api/` doit être accessible en écriture sur le serveur (droits 755 ou 775).
-- Quand vous mettez le site à jour, ne supprimez pas `api/data.json` (sinon vos prix modifiés sont perdus).
-- Les prix de `data/products.ts` servent de valeurs de départ ; ceux de l'admin les remplacent.
+Définissez `ADMIN_PASSWORD` dans `.env.local`. Sans Vercel Blob, l'API Node utilise `.dev-data/` et `public/dev-uploads/` en local.
+
+## Déployer sur Vercel
+
+1. Dans Vercel, créez un **Blob Store** et reliez-le au projet.
+2. Dans **Settings → Environment Variables**, définissez `ADMIN_PASSWORD` et une valeur aléatoire longue pour `SESSION_SECRET`. Vercel ajoute `BLOB_READ_WRITE_TOKEN` lorsque le Blob Store est relié.
+3. Configurez le runtime Node.js 20 ou plus récent, puis déployez normalement avec `npm run build` (commande Vercel par défaut).
+
+L'admin se trouve sur `/admin/`. Les données et photos envoyées depuis l'admin sont conservées dans Vercel Blob. Ne publiez jamais les valeurs réelles des secrets dans Git.
+
+## Migrer vers Gouyhost
+
+1. Dans `php-api/config.php`, remplacez `ADMIN_PASSWORD` par un mot de passe fort.
+2. Lancez `npm run build:php`.
+3. Envoyez le contenu de `out/` dans `public_html`. L'hébergement doit exécuter PHP (7.4 ou plus récent).
+4. Autorisez l'écriture dans `api/` pour que PHP puisse enregistrer `api/data.json` et les photos dans `api/uploads/`.
+
+Lors des mises à jour, conservez `api/data.json` et `api/uploads/` sur le serveur pour ne pas perdre les modifications ou photos de l'admin. Les fichiers PHP sont conservés dans `php-api/` et ne sont ajoutés au site statique que par `npm run build:php`.
+
+## Photos et données par défaut
+
+- Les photos des produits sont dans `public/images/`.
+- Les photos du haut de page sont dans `public/images/hero/`.
+- `data/products.ts` contient les valeurs par défaut ; les changements enregistrés par l'admin les remplacent.
+- `npm run images` normalise les photos ; `npm run check-images` vérifie les associations.

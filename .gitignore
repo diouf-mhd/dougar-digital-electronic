@@ -1,3 +1,11 @@
 node_modules
 .next
+out
 images-originals
+.dev-data
+.dev-data.json
+public/dev-uploads
+.env*.local
+php-api/data.json
+php-api/.attempts.json
+php-api/uploads/
