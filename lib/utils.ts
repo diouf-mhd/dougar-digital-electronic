@@ -57,7 +57,7 @@ export function singleOrderLink(
   origin?: string
 ) {
   const image = photoUrl(p.photo, origin);
-  const msg = `${singleOrderMessage(p)}${image ? `\n\nPhoto du produit :\n${image}` : ""}`;
+  const msg = image ? `Photo du produit :\n${image}\n\n${singleOrderMessage(p)}` : singleOrderMessage(p);
   return waLink(site.whatsappNumber, msg);
 }
 
