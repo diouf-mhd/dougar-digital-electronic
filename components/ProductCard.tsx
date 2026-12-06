@@ -1,7 +1,7 @@
 "use client";
-import { useCallback, useRef, useState } from "react";
+import { useState } from "react";
 import type { Product } from "@/lib/types";
-import { formatPrice, photoUrl, singleOrderLink, singleOrderMessage } from "@/lib/utils";
+import { formatPrice, singleOrderLink } from "@/lib/utils";
 import { findPhoto } from "@/lib/photo";
 import DeviceArt from "./DeviceArt";
 import { useCart } from "./CartContext";
@@ -10,8 +10,6 @@ import { useSite } from "./SiteContext";
 export default function ProductCard({ p, images = [] }: { p: Product; images?: string[] }) {
   const [ci, setCi] = useState(0);
   const [vi, setVi] = useState(0);
-  const [preparedShare, setPreparedShare] = useState<{ url: string; file: File } | null>(null);
-  const sharePreparation = useRef<{ url: string; promise: Promise<void> } | null>(null);
   const { add } = useCart();
   const { site, ready } = useSite();
   const color = p.colors[ci];
@@ -20,39 +18,6 @@ export default function ProductCard({ p, images = [] }: { p: Product; images?: s
 
   // Photo : /images/<id>/<couleur>.png  (ou /images/<id>.png), sinon illustration
   const photo = p.photos?.[color.name] ?? findPhoto(images, p.id, color.name, true, p.colors.length === 1) ?? (p.image && images.includes(p.image) ? p.image : undefined);
-  const shareUrl = photoUrl(photo);
-
-  const prepareShareFile = useCallback(() => {
-    if (
-      !shareUrl ||
-      typeof navigator.canShare !== "function" ||
-      typeof navigator.share !== "function" ||
-      preparedShare?.url === shareUrl ||
-      sharePreparation.current?.url === shareUrl
-    ) return;
-
-    const url = shareUrl;
-    const promise = fetch(url)
-      .then((response) => {
-        if (!response.ok) throw new Error(`Impossible de charger la photo (${response.status}).`);
-        return response.blob();
-      })
-      .then((blob) => {
-        const type = blob.type || "image/jpeg";
-        if (!type.startsWith("image/")) throw new Error("Le fichier du produit n'est pas une image.");
-        const extension = type === "image/png" ? "png" : type === "image/webp" ? "webp" : "jpg";
-        const file = new File([blob], `${p.id}-${color.name}.${extension}`, { type });
-        if (navigator.canShare({ files: [file] })) setPreparedShare({ url, file });
-      })
-      .catch((error: unknown) => {
-        console.warn("La photo ne peut pas être jointe; le lien de commande WhatsApp reste disponible.", error);
-      });
-    const preparation = { url, promise };
-    sharePreparation.current = preparation;
-    void promise.finally(() => {
-      if (sharePreparation.current === preparation) sharePreparation.current = null;
-    });
-  }, [shareUrl, preparedShare, p.id, color.name]);
 
   const order = singleOrderLink({
     name: p.name,
@@ -62,28 +27,6 @@ export default function ProductCard({ p, images = [] }: { p: Product; images?: s
     price: variant.price,
     photo,
   }, site);
-  const handleOrderClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    const shareFile = preparedShare?.url === shareUrl ? preparedShare.file : null;
-    if (!shareFile || typeof navigator.share !== "function" || !navigator.canShare?.({ files: [shareFile] })) return;
-
-    event.preventDefault();
-    void navigator.share({
-      files: [shareFile],
-      title: `Commande : ${p.name}`,
-      text: singleOrderMessage({
-        name: p.name,
-        color: color.name,
-        variantLabel: p.variantLabel,
-        variant: variant.label,
-        price: variant.price,
-        photo,
-      }),
-    }).catch((error: unknown) => {
-      if (error instanceof DOMException && error.name === "AbortError") return;
-      console.error("Le partage de la photo a échoué; ouverture de la commande WhatsApp.", error);
-      window.location.assign(order);
-    });
-  };
 
   return (
     <article className={`card ${p.soldOut ? "sold" : ""}`}>
@@ -91,7 +34,7 @@ export default function ProductCard({ p, images = [] }: { p: Product; images?: s
       <div className="card-media" style={{ ["--tint" as string]: light }}>
         {photo ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img key={photo} src={encodeURI(photo)} alt={`${p.name} ${color.name}`} className="card-photo" loading="lazy" onLoad={prepareShareFile} />
+          <img key={photo} src={encodeURI(photo)} alt={`${p.name} ${color.name}`} className="card-photo" loading="lazy" />
         ) : (
           <DeviceArt kind={p.art} color={color.hex} uid={p.id} className="card-art" />
         )}
@@ -143,7 +86,7 @@ export default function ProductCard({ p, images = [] }: { p: Product; images?: s
           <div className="card-actions"><span className="btn-soldout">Indisponible pour le moment</span></div>
         ) : (
         <div className="card-actions">
-          <a href={order} target="_blank" rel="noopener noreferrer" className="btn-wa" onPointerEnter={prepareShareFile} onFocus={prepareShareFile} onClick={handleOrderClick}>
+          <a href={order} target="_blank" rel="noopener noreferrer" className="btn-wa">
             <WaIcon /> <span>Commander</span>
           </a>
           <button
