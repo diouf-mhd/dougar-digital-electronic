@@ -80,7 +80,7 @@ export async function POST(request: Request, context: RouteContext) {
           ok: false,
           error: missingStorage
             ? error.message
-            : "Enregistrement impossible. Vérifiez que le Blob Store Vercel est relié au projet et que BLOB_READ_WRITE_TOKEN est configuré, puis redéployez.",
+            : "Enregistrement impossible. Vérifiez que le Blob Store Vercel est relié au projet et que son accès OIDC ou son jeton read-write est configuré, puis redéployez.",
         },
         missingStorage ? 503 : 500
       );
@@ -114,7 +114,7 @@ export async function POST(request: Request, context: RouteContext) {
           ok: false,
           error: missingStorage
             ? error.message
-            : "Envoi impossible. Vérifiez que le Blob Store Vercel est relié au projet et que BLOB_READ_WRITE_TOKEN est configuré, puis redéployez.",
+            : "Envoi impossible. Vérifiez que le Blob Store Vercel est relié au projet et que son accès OIDC ou son jeton read-write est configuré, puis redéployez.",
         },
         missingStorage ? 503 : 500
       );

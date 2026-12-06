@@ -5,10 +5,12 @@ import { head, put } from "@vercel/blob";
 
 /**
  * Stockage côté serveur (Vercel) :
- *  - en ligne  : Vercel Blob (variable BLOB_READ_WRITE_TOKEN, ajoutée en créant un « Blob store » dans Vercel)
+ *  - en ligne  : Vercel Blob (jeton read-write ou connexion OIDC Vercel avec BLOB_STORE_ID)
  *  - en local  : dossier .dev-data/ et public/dev-uploads/ (pour tester avec `npm run dev`)
  */
-const BLOB = !!process.env.BLOB_READ_WRITE_TOKEN;
+const BLOB =
+  !!process.env.BLOB_READ_WRITE_TOKEN ||
+  (!!process.env.BLOB_STORE_ID && (!!process.env.VERCEL || !!process.env.VERCEL_OIDC_TOKEN));
 const DATA_PATH = "dougar/data.json";
 const LOCAL = path.join(process.cwd(), ".dev-data");
 const LOCAL_UP = path.join(process.cwd(), "public", "dev-uploads");
@@ -17,7 +19,7 @@ export class StoreError extends Error {}
 
 function assertStorage() {
   if (!BLOB && process.env.VERCEL)
-    throw new StoreError("Le stockage n'est pas configuré : reliez un Blob Store au projet Vercel pour ajouter BLOB_READ_WRITE_TOKEN, puis redéployez.");
+    throw new StoreError("Le stockage n'est pas configuré : reliez un Blob Store au projet Vercel (OIDC avec BLOB_STORE_ID ou jeton BLOB_READ_WRITE_TOKEN), puis redéployez.");
 }
 
 export async function readData(): Promise<unknown> {

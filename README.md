@@ -18,7 +18,7 @@ Définissez `ADMIN_PASSWORD` dans `.env.local`. Sans Vercel Blob, l'API Node uti
 ## Déployer sur Vercel
 
 1. Dans Vercel, créez un **Blob Store** et reliez-le au projet.
-2. Dans **Settings → Environment Variables**, définissez `ADMIN_PASSWORD` et une valeur aléatoire longue pour `SESSION_SECRET`. Vercel ajoute `BLOB_READ_WRITE_TOKEN` lorsque le Blob Store est relié.
+2. Dans **Settings → Environment Variables**, définissez `ADMIN_PASSWORD` et une valeur aléatoire longue pour `SESSION_SECRET`. Le Blob Store relié fournit l’accès OIDC avec `BLOB_STORE_ID`; un `BLOB_READ_WRITE_TOKEN` peut aussi être utilisé si vous configurez un jeton read-write séparément.
 3. Configurez le runtime Node.js 20 ou plus récent, puis déployez normalement avec `npm run build` (commande Vercel par défaut).
 
 L'admin se trouve sur `/admin/`. Les données et photos envoyées depuis l'admin sont conservées dans Vercel Blob. Ne publiez jamais les valeurs réelles des secrets dans Git.
