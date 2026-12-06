@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { adminSessionCookie, createAdminSession, expiredAdminSessionCookie, isAdminRequest, passwordsMatch } from "@/lib/server/admin-session";
 import { imageExt, sanitize } from "@/lib/server/sanitize";
-import { readData, saveImage, writeData } from "@/lib/server/store";
+import { readData, saveImage, StoreError, writeData } from "@/lib/server/store";
 
 export const runtime = "nodejs";
 
@@ -70,7 +70,21 @@ export async function POST(request: Request, context: RouteContext) {
     } catch {
       return json({ ok: false, error: "Données invalides." }, 400);
     }
-    await writeData(await sanitize(body));
+    try {
+      await writeData(await sanitize(body));
+    } catch (error) {
+      console.error("[admin/save] Failed to persist admin data:", error);
+      const missingStorage = error instanceof StoreError;
+      return json(
+        {
+          ok: false,
+          error: missingStorage
+            ? error.message
+            : "Enregistrement impossible. Vérifiez que le Blob Store Vercel est relié au projet et que BLOB_READ_WRITE_TOKEN est configuré, puis redéployez.",
+        },
+        missingStorage ? 503 : 500
+      );
+    }
     return json({ ok: true });
   }
 
@@ -90,7 +104,21 @@ export async function POST(request: Request, context: RouteContext) {
     const extension = imageExt(buffer);
     if (!extension) return json({ ok: false, error: "Format non accepté (JPG, PNG ou WebP)." }, 415);
 
-    return json({ ok: true, url: await saveImage(buffer, extension) });
+    try {
+      return json({ ok: true, url: await saveImage(buffer, extension) });
+    } catch (error) {
+      console.error("[admin/upload] Failed to persist uploaded image:", error);
+      const missingStorage = error instanceof StoreError;
+      return json(
+        {
+          ok: false,
+          error: missingStorage
+            ? error.message
+            : "Envoi impossible. Vérifiez que le Blob Store Vercel est relié au projet et que BLOB_READ_WRITE_TOKEN est configuré, puis redéployez.",
+        },
+        missingStorage ? 503 : 500
+      );
+    }
   }
 
   return json({ ok: false, error: "Endpoint introuvable." }, 404);

@@ -17,7 +17,7 @@ export class StoreError extends Error {}
 
 function assertStorage() {
   if (!BLOB && process.env.VERCEL)
-    throw new StoreError("Stockage non configuré : créez un « Blob store » dans Vercel (onglet Storage) puis redéployez.");
+    throw new StoreError("Le stockage n'est pas configuré : reliez un Blob Store au projet Vercel pour ajouter BLOB_READ_WRITE_TOKEN, puis redéployez.");
 }
 
 export async function readData(): Promise<unknown> {
