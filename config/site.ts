@@ -9,7 +9,7 @@ export const SITE = {
     "iPhone, iPad, Apple Watch, chargeurs et accessoires. Commandez en ligne et finalisez via WhatsApp. Livraison rapide à Dakar et partout au Sénégal.",
 
   // Numéro WhatsApp pour recevoir les commandes (format international, sans + ni espaces)
-  whatsappNumber: "221771296593",
+  whatsappNumber: "221779061173",
 
   // Contacts affichés dans la section Contact (à modifier)
   contact: {
