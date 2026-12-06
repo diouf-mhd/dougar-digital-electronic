@@ -16,7 +16,7 @@ export const SITE = {
     whatsappDisplay: "+221 77 129 65 93  - 77 906 11 73 - 77 303 23 80 - 77 977 90 96",
     phoneDisplay: "+221 77 129 65 93 - 77 906 11 73 - 77 303 23 80 - 77 977 90 96",
     location: "Dougar, Dakar, Sénégal 🇸🇳",
-    hours: "Lun - Dim, 8h - 23h",
+    hours: "Lun - Dim, 8h - 00h",
   },
 
   // Crédit développeur (pied de page)

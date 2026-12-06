@@ -31,18 +31,32 @@ export function photoUrl(path?: string): string {
 type WaSite = { name: string; whatsappNumber: string };
 export const waLink = (number: string, text: string) => `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
 
-export function singleOrderLink(
-  p: { name: string; color: string; variantLabel: string; variant: string; price: number; photo?: string },
-  site: WaSite
-) {
-  const msg =
+type SingleOrder = {
+  name: string;
+  color: string;
+  variantLabel: string;
+  variant: string;
+  price: number;
+  photo?: string;
+};
+
+export function singleOrderMessage(p: SingleOrder): string {
+  return (
     `Bonjour 👋, je souhaite commander ce produit :\n\n` +
     `*Produit :* ${p.name}\n` +
     `*Couleur :* ${p.color}\n` +
     `*${p.variantLabel} :* ${p.variant}\n` +
-    `*Prix :* ${formatPrice(p.price)}\n` +
-    (photoUrl(p.photo) ? `*Photo :* ${photoUrl(p.photo)}\n` : "") +
-    `\nEst-il disponible ? Merci.`;
+    `*Prix :* ${formatPrice(p.price)}\n\n` +
+    `Est-il disponible ? Merci.`
+  );
+}
+
+export function singleOrderLink(
+  p: SingleOrder,
+  site: WaSite
+) {
+  const image = photoUrl(p.photo);
+  const msg = `${singleOrderMessage(p)}${image ? `\n\n*Photo du produit :* ${image}` : ""}`;
   return waLink(site.whatsappNumber, msg);
 }
 
