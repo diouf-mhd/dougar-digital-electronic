@@ -21,11 +21,11 @@ export function isLight(hex: string): boolean {
 }
 
 /** Lien complet vers la photo (https://ton-site.com/images/...) ; vide si pas de photo */
-export function photoUrl(path?: string): string {
+export function photoUrl(path?: string, origin?: string): string {
   if (!path || path.startsWith("data:")) return ""; // les photos intégrées (mode test) sont trop longues pour un lien
   if (/^https:\/\//.test(path)) return path; // photo déjà hébergée (adresse complète)
-  const origin = typeof window !== "undefined" ? window.location.origin : "";
-  return origin + encodeURI(path);
+  const base = origin ?? (typeof window !== "undefined" ? window.location.origin : "");
+  return base + encodeURI(path);
 }
 
 type WaSite = { name: string; whatsappNumber: string };
@@ -53,10 +53,11 @@ export function singleOrderMessage(p: SingleOrder): string {
 
 export function singleOrderLink(
   p: SingleOrder,
-  site: WaSite
+  site: WaSite,
+  origin?: string
 ) {
-  const image = photoUrl(p.photo);
-  const msg = `${singleOrderMessage(p)}${image ? `\n\n*Photo du produit :* ${image}` : ""}`;
+  const image = photoUrl(p.photo, origin);
+  const msg = `${singleOrderMessage(p)}${image ? `\n\nPhoto du produit :\n${image}` : ""}`;
   return waLink(site.whatsappNumber, msg);
 }
 

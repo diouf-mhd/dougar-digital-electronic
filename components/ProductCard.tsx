@@ -19,14 +19,21 @@ export default function ProductCard({ p, images = [] }: { p: Product; images?: s
   // Photo : /images/<id>/<couleur>.png  (ou /images/<id>.png), sinon illustration
   const photo = p.photos?.[color.name] ?? findPhoto(images, p.id, color.name, true, p.colors.length === 1) ?? (p.image && images.includes(p.image) ? p.image : undefined);
 
-  const order = singleOrderLink({
+  const orderDetails = {
     name: p.name,
     color: color.name,
     variantLabel: p.variantLabel,
     variant: variant.label,
     price: variant.price,
     photo,
-  }, site);
+  };
+  const order = singleOrderLink(orderDetails, site);
+  const openOrder = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    const absoluteOrder = singleOrderLink(orderDetails, site, window.location.origin);
+    if (absoluteOrder === order) return;
+    event.preventDefault();
+    window.open(absoluteOrder, "_blank", "noopener,noreferrer");
+  };
 
   return (
     <article className={`card ${p.soldOut ? "sold" : ""}`}>
@@ -86,7 +93,7 @@ export default function ProductCard({ p, images = [] }: { p: Product; images?: s
           <div className="card-actions"><span className="btn-soldout">Indisponible pour le moment</span></div>
         ) : (
         <div className="card-actions">
-          <a href={order} target="_blank" rel="noopener noreferrer" className="btn-wa">
+          <a href={order} target="_blank" rel="noopener noreferrer" className="btn-wa" onClick={openOrder}>
             <WaIcon /> <span>Commander</span>
           </a>
           <button
