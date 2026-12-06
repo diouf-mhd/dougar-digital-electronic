@@ -2,8 +2,8 @@ import type { ArtKind, Category } from "@/lib/types";
 
 // ============================================================
 //  SLIDES DU HERO — modifiez textes, couleurs et appareils ici.
-//  Le champ "photos" indique quelles PHOTOS de produits afficher
-//  (fichiers dans public/images/<id>/<couleur>.png).
+//  Pour utiliser une VRAIE photo : ajoutez  image: "/images/mon-image.jpg"
+//  (fichier placé dans /public/images) — elle remplacera les illustrations.
 // ============================================================
 export interface Slide {
   eyebrow: string;
@@ -27,14 +27,14 @@ export interface Slide {
 export const SLIDES: Slide[] = [
   {
     eyebrow: "Nouveauté 2026",
-    title: "iPhone 18 Pro",
+    title: "iPhone 18 Pro Max",
     accent: "Pro. Plus que jamais.",
-    text: "Disponible en Noir, Argent, Glacier et Bordeaux — de 256 Go à 2 To.",
+    text: "Disponible en Noir, Argent, Glacier et Bordeaux — 256 Go.",
     cta: "Voir les iPhone",
     category: "iphone",
     bg: ["#0b1220", "#1b2a4a"],
     glow: "#6fb4d8",
-    photos: [{ id: "iphone-18-pro", color: "Bordeaux" }, { id: "iphone-18-pro-max", color: "Glacier" }, { id: "iphone-18-pro", color: "Noir" }],
+    photos: [{ id: "iphone-18-pro-max", color: "Bordeaux" }, { id: "iphone-18-pro-max", color: "Glacier" }, { id: "iphone-18-pro-max", color: "Noir" }],
     devices: [
       { kind: "iphone-bar", color: "#6e2433", scale: 0.88 },
       { kind: "iphone-bar", color: "#b9d3e0", scale: 1 },
@@ -60,13 +60,13 @@ export const SLIDES: Slide[] = [
   {
     eyebrow: "De l'iPhone XR à l'iPhone 18",
     title: "Toutes les couleurs",
-    accent: "Tous les stockages.",
+    accent: "Tous les modèles.",
     text: "Neufs et garantis. Choisissez votre couleur, votre capacité et commandez sur WhatsApp.",
     cta: "Choisir mon iPhone",
     category: "iphone",
     bg: ["#10151f", "#2a1f3d"],
     glow: "#b58cff",
-    photos: [{ id: "iphone-16", color: "Rose" }, { id: "iphone-17", color: "Sauge" }, { id: "iphone-16", color: "Outremer" }, { id: "iphone-17", color: "Lavande" }],
+    photos: [{ id: "iphone-16", color: "Rose" }, { id: "iphone-17-pro", color: "Orange cosmique" }, { id: "iphone-16", color: "Outremer" }, { id: "iphone-17-pro", color: "Bleu intense" }],
     devices: [
       { kind: "iphone-cam1", color: "#ff6f5c", scale: 0.85 },
       { kind: "iphone-cam2v", color: "#8b9cf0", scale: 0.95 },
